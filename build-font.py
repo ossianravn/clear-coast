@@ -6,11 +6,12 @@
 #   "skia-pathops==0.9.2",
 # ]
 # ///
-"""Build Clear Coast Regular as desktop OpenType, TrueType, and web WOFF2."""
+"""Build the four Clear Coast styles as OpenType, TrueType, and web WOFF2."""
 
 import unicodedata as ud
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pathops
 from fontTools.agl import UV2AGL
@@ -25,13 +26,13 @@ from fontbuild.accents import BOTTOM, MARKS, TOP, add_accents, base_anchor
 from fontbuild.characters import add_characters
 from fontbuild.geometry import Glyph, path, read_masters
 from fontbuild.spacing import KERN
+from fontbuild.styles import STYLES, add_weight, bold_glyphs, italic_masters
 
 ROOT = Path(__file__).resolve().parent
 SCALE = 7
 EM = 1000
 BASELINE = 700
 FAMILY = "Clear Coast"
-PSNAME = "ClearCoast-Regular"
 VERSION = "1.000"
 # OpenType timestamps count seconds from 1904-01-01. Pin the release date.
 RELEASE_TIME = 3878668800
@@ -41,17 +42,18 @@ def name(char):
     return UV2AGL.get(ord(char), f"uni{ord(char):04X}")
 
 
-def anchor(x, y):
+def anchor(style, x, y):
+    x += style.slant_offset(y)
     return f"<anchor {round(x * SCALE)} {round(BASELINE - y * SCALE)}>"
 
 
-def layout(g):
+def layout(g, style):
     lines = ["languagesystem DFLT dflt;", "languagesystem latn dflt;"]
     # Mark glyphs are stored around (0, baseline) in font units. The base
     # anchors are absolute; the mark attachment point is its own origin.
     for char in MARKS:
         lines.append(
-            f"markClass {name(char)} {anchor(0, 0)} @{'above' if char in TOP else 'ogonek' if char == chr(0x328) else 'below'};"
+            f"markClass {name(char)} {anchor(style, 0, 0)} @{'above' if char in TOP else 'ogonek' if char == chr(0x328) else 'below'};"
         )
 
     # Canonical compositions cover keyboard input and the special side carons.
@@ -69,18 +71,18 @@ def layout(g):
     for char, glyph in g.items():
         if not ud.category(char).startswith("L"):
             continue
-        top = anchor(*base_anchor(char, glyph, TOP[0]))
-        bottom = anchor(*base_anchor(char, glyph, BOTTOM[0]))
-        ogonek = anchor(*base_anchor(char, glyph, "\u0328"))
+        top = anchor(style, *base_anchor(char, glyph, TOP[0]))
+        bottom = anchor(style, *base_anchor(char, glyph, BOTTOM[0]))
+        ogonek = anchor(style, *base_anchor(char, glyph, "\u0328"))
         lines.append(f"pos base {name(char)} {top} mark @above {bottom} mark @below {ogonek} mark @ogonek;")
     lines.append("} mark;")
     lines.append("feature mkmk {")
     for ch in MARKS:
         _, ymin, _, ymax = g[ch].ink.bounds
         if ch in TOP:
-            lines.append(f"pos mark {name(ch)} {anchor(0, ymin + 1)} mark @above;")
+            lines.append(f"pos mark {name(ch)} {anchor(style, 0, ymin + 1)} mark @above;")
         else:
-            lines.append(f"pos mark {name(ch)} {anchor(0, ymax + 2)} mark @below;")
+            lines.append(f"pos mark {name(ch)} {anchor(style, 0, ymax + 2)} mark @below;")
     lines.append("} mkmk;")
 
     lines.extend(["feature kern {", "lookupflag IgnoreMarks;"])
@@ -94,7 +96,7 @@ def layout(g):
     return "\n".join(lines)
 
 
-def build_font(g, features, out, truetype):
+def build_font(g, features, out, truetype, style):
     glyphs = {
         ".notdef": Glyph(
             86,
@@ -104,6 +106,9 @@ def build_font(g, features, out, truetype):
             ),
         )
     }
+    if style.bold:
+        fallback = glyphs[".notdef"]
+        glyphs[".notdef"] = Glyph(fallback.advance, add_weight(fallback.ink, 4.8, keep_height=True))
     glyphs.update({name(c): g[c] for c in sorted(g)})
     assert len(glyphs) == len(g) + 1
     fb = FontBuilder(EM, isTTF=truetype)
@@ -112,7 +117,9 @@ def build_font(g, features, out, truetype):
     shapes, metrics = {}, {}
     for glyphname, glyph in glyphs.items():
         width = round(glyph.advance * SCALE)
-        ink = glyph.ink.transform(SCALE, 0, 0, -SCALE, 0, BASELINE)
+        ink = glyph.ink.transform(
+            SCALE, 0, -SCALE * style.lean, -SCALE, SCALE * style.slant_offset(0), BASELINE
+        )
         ink = pathops.simplify(ink, clockwise=truetype)
         lsb = round(ink.bounds[0]) if len(ink) else 0
         if truetype:
@@ -132,20 +139,27 @@ def build_font(g, features, out, truetype):
         fb.setupGlyf(shapes)
     else:
         fb.setupCFF(
-            PSNAME,
-            {"FullName": FAMILY + " Regular", "FamilyName": FAMILY, "Weight": "Regular", "version": VERSION},
+            style.psname,
+            {
+                "FullName": f"{FAMILY} {style.label}",
+                "FamilyName": FAMILY,
+                "Weight": "Bold" if style.bold else "Regular",
+                "version": VERSION,
+                **({"ItalicAngle": -style.angle} if style.angle else {}),
+            },
             shapes,
             {},
         )
     fb.setupHorizontalMetrics(metrics)
-    fb.setupHorizontalHeader(ascent=948, descent=-252, lineGap=0)
+    caret = {"caretSlopeRise": 1000, "caretSlopeRun": round(1000 * style.lean)} if style.angle else {}
+    fb.setupHorizontalHeader(ascent=948, descent=-252, lineGap=0, **caret)
     fb.setupNameTable(
         {
             "familyName": FAMILY,
-            "styleName": "Regular",
-            "fullName": FAMILY + " Regular",
-            "psName": PSNAME,
-            "uniqueFontIdentifier": f"{PSNAME};{VERSION}",
+            "styleName": style.label,
+            "fullName": f"{FAMILY} {style.label}",
+            "psName": style.psname,
+            "uniqueFontIdentifier": f"{style.psname};{VERSION}",
             "version": "Version " + VERSION,
             "vendorURL": "https://github.com/ossianravn/clear-coast",
         }
@@ -153,9 +167,12 @@ def build_font(g, features, out, truetype):
     limits = [glyph.ink.bounds for glyph in glyphs.values() if len(glyph.ink)]
     fb.setupOS2(
         version=4,
-        usWeightClass=400,
+        usWeightClass=style.weight,
         usWidthClass=5,
-        fsSelection=0xC0,
+        fsSelection=0x80
+        | (0x20 if style.bold else 0)
+        | (1 if style.angle else 0)
+        | (0x40 if style.label == "Regular" else 0),
         fsType=0,
         sTypoAscender=948,
         sTypoDescender=-252,
@@ -166,11 +183,12 @@ def build_font(g, features, out, truetype):
         sCapHeight=700,
         usDefaultChar=0,
         usBreakChar=32,
-        yStrikeoutSize=53,
+        yStrikeoutSize=72 if style.bold else 53,
         yStrikeoutPosition=294,
     )
     fb.font["OS/2"].recalcCodePageRanges(fb.font)
-    fb.setupPost(underlinePosition=-86, underlineThickness=54)
+    fb.setupPost(underlinePosition=-86, underlineThickness=72 if style.bold else 54, italicAngle=-style.angle)
+    fb.font["head"].macStyle = int(style.bold) | (2 if style.angle else 0)
     fb.font["head"].fontRevision = float(VERSION)
     fb.font["head"].created = fb.font["head"].modified = RELEASE_TIME
     fb.font.recalcTimestamp = False
@@ -178,28 +196,46 @@ def build_font(g, features, out, truetype):
     fb.save(out)
 
 
-def main():
+def build_style(style, staging):
     glyphs = read_masters(ROOT / "drawings.svg")
-    add_characters(glyphs)
-    add_accents(glyphs)
-    features = layout(glyphs)
+    # The florin has its own descending hook in every style.
+    florin_stem = glyphs["f"].ink
+    if style.angle:
+        italic_masters(glyphs)
+    add_characters(glyphs, florin_stem)
+    if style.bold:
+        bold_glyphs(glyphs)
+    add_accents(glyphs, bold=style.bold)
+    features = layout(glyphs, style)
+    build_font(glyphs, features, staging / (style.psname + ".otf"), False, style)
+    ttf = staging / (style.psname + ".ttf")
+    build_font(glyphs, features, ttf, True, style)
+    with TTFont(ttf, recalcTimestamp=False) as web:
+        web.flavor = "woff2"
+        web.save(staging / (style.psname + ".woff2"))
+    return set(map(ord, glyphs))
+
+
+def main():
     dest = ROOT / "fonts"
     dest.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=dest) as folder:
         staging = Path(folder)
-        build_font(glyphs, features, staging / (PSNAME + ".otf"), False)
-        ttf = staging / (PSNAME + ".ttf")
-        build_font(glyphs, features, ttf, True)
-        with TTFont(ttf, recalcTimestamp=False) as web:
-            web.flavor = "woff2"
-            web.save(staging / (PSNAME + ".woff2"))
+        coverages = [build_style(style, staging) for style in STYLES]
+        assert all(coverage == coverages[0] for coverage in coverages)
         for file in sorted(staging.iterdir()):
             with TTFont(file) as check:
-                assert set(check.getBestCmap()) == set(map(ord, glyphs))
+                assert set(check.getBestCmap()) == coverages[0]
                 assert {"GDEF", "GPOS", "GSUB"}.issubset(check.keys())
+        with ZipFile(staging / "ClearCoast-Desktop.zip", "w") as zipfile:
+            for ttf in sorted(staging.glob("*.ttf")):
+                entry = ZipInfo(ttf.name, date_time=(2026, 11, 28, 0, 0, 0))
+                entry.create_system = 3
+                entry.external_attr = 0o100644 << 16
+                zipfile.writestr(entry, ttf.read_bytes(), compress_type=ZIP_DEFLATED)
         for file in sorted(staging.iterdir()):
             file.replace(dest / file.name)
-    print(f"{FAMILY} Regular {VERSION}: {len(glyphs)} Unicode characters, OTF / TTF / WOFF2.")
+    print(f"{FAMILY} {VERSION}: four styles, {len(coverages[0])} Unicode characters each, OTF / TTF / WOFF2.")
 
 
 if __name__ == "__main__":

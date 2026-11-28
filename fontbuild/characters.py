@@ -3,7 +3,7 @@
 from .geometry import Glyph, cut, oval, path, place, rect, stroke, union
 
 
-def add_characters(g):
+def add_characters(g, florin_stem):
     def add(char, advance, *parts):
         g[char] = Glyph(advance, union(*parts))
 
@@ -254,6 +254,6 @@ def add_characters(g):
         51,
         path("M13 100V19C13 3 22 -5 36 -5C42 -5 48 -4 52 -2L48 9C45 7 42 7 38 7C30 7 27.5 11 27.5 19V100Z"),
     )
-    add("ƒ", 59, place(use("f"), 9), stroke("M29 85L25 109C23 122 18 125 5 124", 12))
+    add("ƒ", 59, place(florin_stem, 9), stroke("M29 85L25 109C23 122 18 125 5 124", 12))
     add("ℓ", 53, stroke("M48 85C39 100 18 104 15 84C12 65 21 6 36 6C52 6 40 48 10 73", 9))
     return g

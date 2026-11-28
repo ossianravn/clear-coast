@@ -3,6 +3,7 @@
 import unicodedata as ud
 
 from .geometry import Glyph, cut, oval, path, place, rect, stroke, union
+from .styles import add_weight
 
 TOP = "\u0300\u0301\u0302\u0303\u0304\u0306\u0307\u0308\u030a\u030b\u030c"
 BOTTOM = "\u0323\u0326\u0327\u0328"
@@ -44,7 +45,7 @@ def base_anchor(char, glyph, mark):
     _, top, _, bottom = glyph.ink.bounds
     if mark in TOP:
         if char in "ıȷ":
-            x = 15.67 if char == "ı" else 21.94
+            x = 15.67 + (glyph.advance - 31) / 2 if char == "ı" else 21.94 + (glyph.advance - 37) / 2
         return x, top
     if mark == "\u0328":
         # Connect the ogonek to the right downstroke or the baseline of the bowl.
@@ -67,8 +68,11 @@ def base_anchor(char, glyph, mark):
     return x, bottom
 
 
-def add_accents(g):
-    marks = accent_shapes()
+def add_accents(g, bold=False):
+    def mark_weight(ink):
+        return add_weight(ink, 3, keep_height=False) if bold else ink
+
+    marks = {ch: mark_weight(ink) for ch, ink in accent_shapes().items()}
     for mark, ink in marks.items():
         g[mark] = Glyph(0, ink)
     for ch, mark in zip("`´ˆ˜¯˘˙¨˚˝ˇ¸˛", TOP + "\u0327\u0328"):
@@ -103,12 +107,14 @@ def add_accents(g):
         for mark in parts[1:]:
             if mark == "\u030c" and base in "dltL":
                 x = {"d": 86, "l": 31, "t": 38, "L": 37}[base]
+                if bold:
+                    x += 6.2
                 y = 3 if base == "t" else -5
-                accent = place(path("M0 0H10L4 21H-3Z"), x, y)
+                accent = place(mark_weight(path("M0 0H10L4 21H-3Z")), x, y)
                 advance = max(advance, x + 13)
             elif mark == "\u0327" and base in "GgKkLlNnRr":
                 if base == "g":
-                    accent = place(path("M-7 -7H4L10 -27H3Z"), advance / 2, ink.bounds[1])
+                    accent = place(mark_weight(path("M-7 -7H4L10 -27H3Z")), advance / 2, ink.bounds[1])
                 else:
                     x, y = base_anchor(base, Glyph(advance, ink), "\u0326")
                     accent = place(marks["\u0326"], x, y)

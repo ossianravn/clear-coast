@@ -1,38 +1,45 @@
 # Clear Coast
 
-Clear Coast Regular is a sans serif for everyday reading. It has tall lowercase letters, a two-loop **g**, a curved foot on **l**, and a dotted zero.
+Clear Coast is a sans serif for everyday reading, with Regular, Bold, Italic, and Bold Italic styles. It has tall lowercase letters, a two-loop **g**, a curved foot on **l**, and a dotted zero.
 
-## Get the font
+## Get the family
 
-[Download the desktop font (TTF)](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.ttf) · [OpenType desktop version (OTF)](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.otf) · [Webfont (WOFF2)](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.woff2)
+[Download all four desktop styles (ZIP)](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Desktop.zip)
 
-For Windows or macOS, open either desktop file, choose **Install**, then select **Clear Coast** in your app. Both desktop formats contain the same Regular design.
+Extract the ZIP and install the four TTF files. Select **Clear Coast** in your app, then use the usual bold and italic controls. Individual downloads are also available.
 
-![Clear Coast Regular rendering Danish, French, Polish, German, Icelandic, Romanian and Turkish text, with currencies and fractions.](clear-coast-font-preview.png)
+| Style | Desktop | OpenType | Web |
+| --- | --- | --- | --- |
+| Regular | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.ttf) | [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.otf) | [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.woff2) |
+| Bold | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Bold.ttf) | [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Bold.otf) | [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Bold.woff2) |
+| Italic | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.ttf) | [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.otf) | [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.woff2) |
+| Bold Italic | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-BoldItalic.ttf) | [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-BoldItalic.otf) | [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-BoldItalic.woff2) |
+
+![Clear Coast in Regular, Bold, Italic, and Bold Italic with accented letters, fractions and currency.](clear-coast-family-preview.png)
+
+The italics lean 10 degrees. The **f** descends below the line, the two-storey **a** has a small exit stroke, and the **t** turns upward at its foot.
 
 ## Characters
 
-Version 1.000 covers 474 Unicode characters. It includes all printable ASCII, the printable Latin-1 Supplement, the full Latin Extended-A block, and additional letters such as **Șș Țț ẞ**. Danish **ÆØÅ æøå**, Icelandic **Ðð Þþ**, German **ß**, French **Œœ**, and Polish **Łł** have their own drawings. Accents work with both precomposed letters and separately typed combining marks.
+All four styles cover the same 474 Unicode characters. It includes all printable ASCII, the printable Latin-1 Supplement, the full Latin Extended-A block, and additional letters such as **Șș Țț ẞ**. Danish **ÆØÅ æøå**, Icelandic **Ðð Þþ**, German **ß**, French **Œœ**, and Polish **Łł** have their own drawings. Accents work with both precomposed letters and separately typed combining marks.
 
 The font includes curly quotes, guillemets, apostrophes, dashes, ellipses, bullets, tabular digits, common fractions, arrows, and currency signs such as **€ £ ¥ ₹ ₩ ₺ ₽**. Its alphabet is Latin.
 
 ## Use on a website
 
-Save the WOFF2 file in your site's `fonts` folder, then add this rule to your stylesheet. The URL is relative to that stylesheet.
+Copy the four WOFF2 files and [clear-coast.css](fonts/clear-coast.css) into the same `fonts/` folder on your site. Load the stylesheet and use the family name in your CSS.
+
+```html
+<link rel="stylesheet" href="./fonts/clear-coast.css">
+```
 
 ```css
-@font-face {
-  font-family: "Clear Coast";
-  src: url("./fonts/ClearCoast-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 body {
   font-family: "Clear Coast", sans-serif;
 }
 ```
+
+`<strong>`, `<em>`, and `<strong><em>` select Bold, Italic, and Bold Italic.
 
 ## Approved SVG design
 
@@ -46,7 +53,7 @@ The SVG review sheet shows the original 68 drawings. The font adds accented lett
 
 ## Build and check the font
 
-Run `uv run build-font.py` to regenerate all three files in `fonts/`. The script declares its dependencies. Run `uv run tests/check-fonts.py` to check character coverage, drawing widths, accent positioning, and kerning in each exported file.
+Run `uv run build-font.py` to regenerate all 12 fonts and the desktop ZIP in `fonts/`. The script declares its dependencies. Run `uv run tests/check-fonts.py` to check character coverage, style linking, drawing widths, accent positioning, kerning, and the contents of the ZIP.
 
 ## Drawings
 
