@@ -17,9 +17,11 @@ Extract the ZIP and install the four TTF files. Select **Clear Coast** in your a
 
 ## Family specimen
 
-Compare **Sailing by the pier** underlined and struck through in each style. The underline breaks around the tails of the **g**, **y**, and **p**. [View the full-size family specimen](clear-coast-family-preview.png).
+[Download the editable type tester](https://raw.githubusercontent.com/ossianravn/clear-coast/main/ClearCoast-Specimen.zip). Unzip it and open the HTML file in your browser. All four webfonts are included.
 
-![Clear Coast Regular, Bold, Italic, and Bold Italic. Each row shows plain text, underline, and strikethrough.](clear-coast-family-preview.png)
+Type or paste into **Preview text** to see your words in Regular, Bold, Italic, and Bold Italic as you type. Adjust the size or turn **Underline** and **Strikethrough** on independently or together. Choose **Compare decorations** to see the same text plain, underlined, and struck through in every style.
+
+![Clear Coast’s editable type tester comparing the same phrase plain, underlined, and struck through in all four styles.](clear-coast-family-preview.png)
 
 The italics lean 10 degrees. The **f** descends below the line, the two-storey **a** has a small exit stroke, and the **t** turns upward at its foot.
 
@@ -63,7 +65,7 @@ Run `uv run build-font.py` to regenerate all 12 fonts and the desktop ZIP in `fo
 
 Each character in [drawings.svg](drawings.svg) has an outline and an advance, the distance to the next character. The capital line is at 0, the top of a flat lowercase letter is at 21, and the baseline is at 100. Rounded letters extend slightly past those lines to look the same height as their flat neighbors.
 
-The [family specimen source](family-specimen.html) loads the four released webfonts and uses CSS text decoration. Open it through a local web server to see your browser’s rendering. To refresh the family preview, capture its `main` element at a viewport width of 1120 pixels after the fonts load.
+The [editable specimen source](family-specimen.html) uses the four WOFF2 files in `fonts/`. Run `python package-specimen.py` to refresh the standalone download after changing the tester, stylesheet, or fonts. For the README image, select **Compare decorations** at 28 px and capture the page's `main` element at a viewport width of 1120 pixels after the fonts load.
 
 After editing a drawing, run `python build-specimen.py` to rebuild the standalone SVG. The script uses Python's standard library. The comparison uses saved letters from the [first proof](first-proof-sample.svg) and [second proof](second-proof-sample.svg). To refresh the README image with ImageMagick, run `magick -background none RSVG:clear-coast.svg -strip clear-coast-preview.png`.
 
