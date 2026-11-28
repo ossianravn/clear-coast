@@ -3,209 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f4">
-  <title>Clear Coast — Type tester</title>
+  <title>Clear Coast — Type specimen</title>
   <link rel="stylesheet" href="fonts/clear-coast.css">
-  <style>
-    :root {
-      color-scheme: light;
-      --paper: #faf9f4;
-      --ink: #172f40;
-      --muted: #445f6c;
-      --blue: #154c74;
-      --rule: #c2cfd1;
-      --wash: #e9f1f1;
-      font: 400 16px/1.45 "Clear Coast", sans-serif;
-      font-synthesis: none;
-    }
-    * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
-    body { margin: 0; color: var(--ink); background: var(--paper); }
-    main { width: min(1280px, 100%); margin: 0 auto; padding: 29px clamp(14px, 4.5vw, 60px) 36px; }
-    header, .field-heading, .options, .size-control, .formatting, .views { display: flex; align-items: center; }
-    header { justify-content: space-between; gap: 20px; padding-bottom: 17px; border-bottom: 2px solid var(--ink); }
-    h1 { margin: 0; font-size: clamp(40px, 5.8vw, 69px); font-weight: 400; line-height: 1.1; letter-spacing: -.035em; }
-    header a { color: var(--blue); text-underline-offset: .22em; }
-    input, button, select, textarea { font: inherit; color: inherit; }
-    button, select, input[type="range"], input[type="checkbox"], .views label { cursor: pointer; }
-    :focus-visible { outline: 3px solid #1269a4; outline-offset: 3px; }
-    form { margin: 20px 0 0; }
-    .controls { background: var(--wash); border: 1px solid var(--rule); border-radius: 10px; padding: 15px 20px 17px; }
-    .field-heading { justify-content: space-between; gap: 12px; margin-bottom: 9px; }
-    .field-heading > label { font-weight: 700; font-size: 17px; }
-    .presets { display: flex; align-items: center; gap: 7px; font-size: 14px; color: var(--muted); }
-    select { max-width: 100%; padding: 4px 6px; border: 1px solid #aebfc3; border-radius: 4px; background: var(--paper); }
-    textarea {
-      display: block; width: 100%; min-height: 66px; padding: 10px 13px; resize: vertical;
-      border: 1px solid #8ea5ad; border-radius: 5px; background: #fffefa; font-size: 20px; line-height: 1.4;
-    }
-    .options { flex-wrap: wrap; gap: 14px 25px; margin-top: 14px; }
-    .size-control { gap: 10px; }
-    .size-control input { width: clamp(100px, 15vw, 192px); accent-color: var(--blue); }
-    .size-control output { min-width: 5ch; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .formatting { gap: 14px; }
-    .formatting label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
-    .formatting input { width: 17px; height: 17px; margin: 0; accent-color: var(--blue); }
-    .reset { margin-left: auto; padding: 5px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--blue); }
-    .reset:hover, header a:hover { color: var(--ink); background: #d6e5e7; }
-    .views { gap: 20px; border-bottom: 1px solid var(--rule); margin-top: 11px; }
-    .views label { position: relative; }
-    .views input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-    .views span { display: block; padding: 12px 0 9px; color: var(--muted); border-bottom: 3px solid transparent; }
-    .views input:checked + span { color: var(--ink); border-color: var(--blue); }
-    .views input:focus-visible + span { outline: 3px solid #1269a4; outline-offset: 2px; }
-    .face {
-      display: grid; grid-template-columns: minmax(115px, 16%) minmax(0, 1fr); gap: 20px;
-      align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--rule);
-    }
-    .face h2 { margin: 0; font-size: 17px; font-weight: 400; }
-    .weight { display: block; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .examples, .example { min-width: 0; }
-    .examples { font-weight: var(--weight); font-style: var(--style); }
-    .example p {
-      margin: 0; min-height: 1.28em; white-space: pre-wrap; overflow-wrap: anywhere;
-      font-size: var(--preview-size, 42px); line-height: 1.28; text-decoration-thickness: from-font; text-decoration-skip-ink: auto;
-    }
-    .plain { text-decoration-line: var(--decoration, none); }
-    .underlined { text-decoration-line: underline; }
-    .struck { text-decoration-line: line-through; }
-    .sample-label { display: none; color: var(--muted); font: 400 13px/1.4 "Clear Coast", sans-serif; margin-bottom: 6px; }
-    .example + .example { display: none; }
-    .compare .examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-    .compare .example, .compare .sample-label { display: block; }
-    .compare .plain { text-decoration-line: none; }
-    @media (max-width: 760px) {
-      .face { grid-template-columns: 1fr; gap: 7px; }
-      .weight { display: inline; margin-left: 8px; }
-      .compare .examples { grid-template-columns: 1fr; gap: 12px; }
-      .compare .example { display: grid; grid-template-columns: 100px minmax(0, 1fr); align-items: baseline; gap: 8px; }
-      .sample-label { margin-bottom: 0; }
-      .options { gap: 9px 16px; }
-    }
-    @media (max-width: 550px) {
-      main { padding: 20px 4% 30px; }
-      header a { font-size: 14px; }
-      .controls { padding: 12px; }
-      .field-heading { gap: 5px; }
-      .presets { gap: 4px; }
-      .size-control { flex: 1 0 100%; }
-      .size-control input { flex: 1; }
-      .formatting { gap: 11px; font-size: 15px; }
-      .compare .example { display: block; }
-    }
-  </style>
+  <link rel="stylesheet" href="specimen.css">
+  <script defer src="specimen.js"></script>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Clear Coast</h1>
-      <a href="https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Desktop.zip">Download family</a>
-    </header>
-    <form id="tester" aria-label="Type tester controls">
-      <div class="controls">
-        <div class="field-heading">
-          <label for="preview-text">Preview text</label>
-          <div class="presets">
-            <label for="preset">Sample</label>
-            <select id="preset">
-              <option value="custom" disabled>Custom text</option>
-              <option value="coast" selected>Coastal phrase</option>
-              <option value="pangram">Pangram</option>
-              <option value="characters">Accents &amp; symbols</option>
+  <a class="skip" href="#specimen">Skip to specimen</a>
+  <header class="masthead">
+    <div class="mast-inner">
+      <a class="brand" href="#specimen"><span class="mark" aria-hidden="true">Cc</span> Type specimen</a>
+      <nav aria-label="On this page">
+        <a href="#specimen" aria-current="location">Specimen</a>
+        <a href="#typesetter">Typesetter</a>
+        <a href="#styles">Styles</a>
+        <a href="#scale">Type scale</a>
+      </nav>
+      <a class="download" href="fonts/ClearCoast-Desktop.zip" download="ClearCoast-Desktop.zip">Get font <span aria-hidden="true">↓</span></a>
+    </div>
+  </header>
+  <main class="page">
+    <section id="specimen" aria-labelledby="family-name">
+      <div class="family-heading">
+        <h1 id="family-name">Clear Coast</h1>
+        <p>Sans serif <span>·</span> 4 styles <span>·</span> Extended Latin</p>
+      </div>
+      <div class="hero">
+        <textarea id="hero-text" class="proof" aria-label="Edit the display sample and all four style previews" rows="1" placeholder="Type your own text" spellcheck="false">Salt in the air, light on the water.</textarea>
+      </div>
+      <div class="sample-bar">
+        <label for="preset">Preview text</label>
+        <select id="preset">
+          <option value="coast">Coastal phrase</option>
+          <option value="danish" lang="da">Dansk</option>
+          <option value="pangram">English pangram</option>
+          <option value="characters">Accents &amp; symbols</option>
+          <option value="custom" disabled>Custom text</option>
+        </select>
+        <button id="edit-sample" class="text-btn" type="button">Edit sample</button>
+      </div>
+    </section>
+
+    <section id="typesetter" aria-labelledby="typesetter-heading">
+      <div class="section-head"><h2 id="typesetter-heading">Typesetter</h2>
+        <p id="block-help">Click a text block to edit and format it.</p>
+      </div>
+      <div class="workbench">
+        <aside class="settings" aria-label="Selected block settings">
+          <fieldset><legend>Weight</legend>
+            <div class="segments">
+              <label><input type="radio" name="block-weight" value="400" checked><span>Regular</span></label>
+              <label><input type="radio" name="block-weight" value="700"><span>Bold</span></label>
+            </div>
+          </fieldset>
+          <label class="setting-row" for="leading">Line height
+            <select id="leading"><option value="1.15">1.15</option><option value="1.35">1.35</option><option value="1.5">1.5</option><option value="1.75">1.75</option><option value="2">2</option></select>
+          </label>
+          <label class="setting-row" for="ink">Text color <input type="color" id="ink" value="#18212b"></label>
+        </aside>
+        <div class="editor">
+          <div class="toolbar" role="group" aria-label="Format selected block">
+            <select id="block-kind" aria-label="Text block preset">
+              <option>Heading</option><option>Paragraph</option><option>Caption</option>
+            </select>
+            <div class="size-control">
+              <button id="smaller" aria-label="Decrease block font size">−</button>
+              <label class="num"><input id="block-size" aria-label="Block font size in pixels" type="number" min="10" max="120"> px</label>
+              <button id="larger" aria-label="Increase block font size">+</button>
+            </div>
+            <div class="tools" aria-label="Text formatting" role="group">
+              <button id="block-italic" class="italic-icon" title="Italic" aria-label="Italic" aria-pressed="false">I</button>
+              <button id="block-underline" class="under-icon" title="Underline" aria-label="Underline" aria-pressed="false">U</button>
+              <button id="block-strike" class="strike-icon" title="Strikethrough" aria-label="Strikethrough" aria-pressed="false">S</button>
+            </div>
+            <select id="align" aria-label="Text alignment">
+              <option value="left">Align left</option><option value="center">Center</option><option value="right">Align right</option>
             </select>
           </div>
-        </div>
-        <textarea id="preview-text" rows="2" dir="auto" placeholder="Type or paste your text">Sailing by the pier.</textarea>
-        <div class="options">
-          <div class="size-control">
-            <label for="size">Size</label>
-            <input type="range" id="size" min="16" max="96" step="1" value="42">
-            <output id="size-value" for="size">42 px</output>
+          <div id="blocks" aria-label="Editable text blocks" role="group"></div>
+          <div class="block-actions">
+            <button class="text-btn" id="add-block">+ Add paragraph</button>
+            <button class="text-btn" id="remove-block">Remove selected block</button>
           </div>
-          <div class="formatting" id="formatting" role="group" aria-label="Text decoration">
-            <label><input id="underline" type="checkbox">Underline</label>
-            <label><input id="strike" type="checkbox">Strikethrough</label>
-          </div>
-          <button class="reset" type="button">Reset</button>
         </div>
       </div>
-      <div class="views" role="radiogroup" aria-label="Preview layout">
-        <label><input type="radio" name="layout" value="styles" checked><span>All styles</span></label>
-        <label><input type="radio" name="layout" value="compare"><span>Compare decorations</span></label>
-      </div>
-    </form>
-    <div id="faces" aria-label="Family specimen"></div>
-    <noscript><p>Enable JavaScript to edit the text, or <a href="https://github.com/ossianravn/clear-coast/blob/main/clear-coast-family-preview.png">view the family preview</a>.</p></noscript>
-    <template id="face-template">
-      <section class="face">
-        <h2><span class="style-name"></span><span class="weight"></span></h2>
-        <div class="examples">
-          <div class="example"><span class="sample-label">Plain</span><p class="plain" dir="auto"></p></div>
-          <div class="example"><span class="sample-label">Underline</span><p class="underlined" dir="auto"></p></div>
-          <div class="example"><span class="sample-label">Strikethrough</span><p class="struck" dir="auto"></p></div>
-        </div>
-      </section>
-    </template>
-  </main>
-  <script>
-    const form = document.querySelector('#tester');
-    const faces = document.querySelector('#faces');
-    const text = form.querySelector('#preview-text');
-    const preset = form.querySelector('#preset');
-    const size = form.querySelector('#size');
-    const sizeValue = form.querySelector('#size-value');
-    const underline = form.querySelector('#underline');
-    const strike = form.querySelector('#strike');
-    const formatting = form.querySelector('#formatting');
-    const phrases = {
-      coast: text.defaultValue,
-      pangram: 'The quick brown fox jumps over the lazy dog.',
-      characters: 'Ærø · Dvořák · Œuvre · Straße · Łódź · Þingvellir · Ĳssel · ½ · 25,50 €'
-    };
-    const template = document.querySelector('#face-template');
-    for (const [name, weight, style] of [
-      ['Regular', 400, 'normal'], ['Bold', 700, 'normal'],
-      ['Italic', 400, 'italic'], ['Bold Italic', 700, 'italic']
-    ]) {
-      const face = template.content.cloneNode(true);
-      face.querySelector('.style-name').textContent = name;
-      face.querySelector('.weight').textContent = weight;
-      const examples = face.querySelector('.examples');
-      examples.style.setProperty('--weight', weight);
-      examples.style.setProperty('--style', style);
-      faces.append(face);
-    }
-    const previews = faces.querySelectorAll('.example p');
+    </section>
 
-    function showText() {
-      for (const preview of previews) preview.textContent = text.value;
-      preset.value = Object.keys(phrases).find(key => phrases[key] === text.value) || 'custom';
-    }
-    function showSettings() {
-      const compare = form.elements.layout.value === 'compare';
-      faces.classList.toggle('compare', compare);
-      formatting.hidden = compare;
-      sizeValue.value = size.value + ' px';
-      size.setAttribute('aria-valuetext', sizeValue.value);
-      faces.style.setProperty('--preview-size', size.value + 'px');
-      const lines = [underline.checked && 'underline', strike.checked && 'line-through'].filter(Boolean);
-      faces.style.setProperty('--decoration', lines.join(' ') || 'none');
-    }
-    text.addEventListener('input', showText);
-    preset.addEventListener('change', () => {
-      text.value = phrases[preset.value];
-      showText();
-    });
-    size.addEventListener('input', showSettings);
-    form.addEventListener('change', showSettings);
-    form.addEventListener('submit', event => event.preventDefault());
-    form.querySelector('.reset').addEventListener('click', () => {
-      form.reset();
-      showText();
-      showSettings();
-    });
-    showText();
-    showSettings();
-  </script>
+    <section id="styles" aria-labelledby="styles-heading">
+      <div class="section-head"><h2 id="styles-heading">Styles</h2>
+        <button class="text-btn" id="reset-styles" title="Reset shared preview text, size and decorations">Reset preview</button>
+      </div>
+      <div class="style-controls">
+        <textarea id="preview-text" rows="1" aria-label="Preview text for all four styles" placeholder="Type here to preview all four styles" spellcheck="false"></textarea>
+        <label class="num"><input id="style-size" type="number" value="48" min="12" max="120" aria-label="Style preview size in pixels"> px</label>
+        <input type="range" id="style-range" min="12" max="120" value="48" aria-label="Style preview font size">
+      </div>
+      <div class="style-options">
+        <fieldset><legend class="visually-hidden">Comparison view</legend>
+          <div class="segments view-choice">
+            <label><input type="radio" name="view" value="all" checked><span>All styles</span></label>
+            <label><input type="radio" name="view" value="compare"><span>Compare decorations</span></label>
+          </div>
+        </fieldset>
+        <div id="style-format" class="checks">
+          <label><input type="checkbox" id="style-under"> Underline</label>
+          <label><input type="checkbox" id="style-strike"> Strikethrough</label>
+        </div>
+      </div>
+      <div id="faces"></div>
+    </section>
+
+    <section id="scale" aria-labelledby="scale-heading">
+      <div class="section-head"><h2 id="scale-heading">Type scale</h2>
+        <select id="scale-face" aria-label="Type scale style"></select>
+      </div>
+      <div class="scale-grid">
+        <div><h3>48 px</h3><p class="proof" style="--size:48px">Across the sound</p></div>
+        <div><h3>24 px</h3><p class="proof" style="--size:24px">Small boats drift past the jetty. The harbour is quiet before the first ferry arrives.</p></div>
+        <div><h3>32 px</h3><p class="proof" style="--size:32px">A narrow path follows the shore.</p></div>
+        <div><h3>16 px</h3><p class="proof" style="--size:16px">At the edge of the dunes, a wooden post marks the turn towards the water. Follow the pale sand until the path opens onto the beach.</p></div>
+      </div>
+    </section>
+  </main>
 </body>
 </html>

@@ -21,6 +21,19 @@ def build():
     if count != 4 or html.count(link) != 1:
         raise ValueError("Expected one family stylesheet with four local webfonts")
     standalone = html.replace(link, f"<style>\n{css}</style>")
+    style_link = '<link rel="stylesheet" href="specimen.css">'
+    script_tag = '<script defer src="specimen.js"></script>'
+    download = 'href="fonts/ClearCoast-Desktop.zip"'
+    for fragment in (style_link, script_tag, download, "</body>"):
+        if standalone.count(fragment) != 1:
+            raise ValueError(f"Expected one occurrence of {fragment}")
+    styles = (ROOT / "specimen.css").read_text(encoding="utf-8")
+    script = (ROOT / "specimen.js").read_text(encoding="utf-8")
+    desktop = b64encode((ROOT / "fonts/ClearCoast-Desktop.zip").read_bytes()).decode("ascii")
+    standalone = standalone.replace(style_link, f"<style>\n{styles}</style>")
+    # An inline script cannot be deferred, so place it after the page markup.
+    standalone = standalone.replace(script_tag, "").replace("</body>", f"<script>\n{script}</script>\n</body>")
+    standalone = standalone.replace(download, f'href="data:application/zip;base64,{desktop}"')
     entry = ZipInfo("ClearCoast-Specimen.html", (2026, 11, 28, 0, 0, 0))
     entry.create_system = 3
     entry.external_attr = 0o100644 << 16
