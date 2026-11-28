@@ -4,6 +4,7 @@
 # ///
 """Check exported coverage, contours, metrics, and shaping in each delivered format."""
 
+import re
 import unicodedata as ud
 from io import BytesIO
 from math import radians, tan
@@ -19,7 +20,12 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT_DIR = ROOT / "fonts"
-STYLES = [("Regular", 400, False), ("Bold", 700, False), ("Italic", 400, True), ("Bold Italic", 700, True)]
+WEIGHTS = ["Thin", "Extra Light", "Light", "Regular", "Medium", "Semi Bold", "Bold", "Extra Bold", "Black"]
+STYLES = [
+    (("Italic" if weight == 400 else name + " Italic") if italic else name, weight, italic)
+    for weight, name in zip(range(100, 1000, 100), WEIGHTS)
+    for italic in (False, True)
+]
 REQUIRED = {*range(0x20, 0x7F), *range(0xA0, 0x180)}
 EXTRA = "ẞșțȘȚ‘’“”«»–—…•€£¥₹₩₺₽©®™←→±×÷≠≤≥"
 SAMPLES = [
@@ -46,15 +52,20 @@ def verify(filename, masters, style, weight, italic):
     with TTFont(filename, checkChecksums=2, recalcTimestamp=False) as tt:
         cmap = tt.getBestCmap()
         assert REQUIRED.union(map(ord, EXTRA)) <= cmap.keys()
-        assert tt["name"].getDebugName(1) == "Clear Coast"
-        assert tt["name"].getDebugName(2) == style
+        weight_name = WEIGHTS[weight // 100 - 1]
+        standard = weight in (400, 700)
+        legacy_style = style if standard else ("Italic" if italic else "Regular")
+        assert tt["name"].getDebugName(1) == ("Clear Coast" if standard else "Clear Coast " + weight_name)
+        assert tt["name"].getDebugName(2) == legacy_style
+        assert tt["name"].getDebugName(16) == "Clear Coast"
+        assert tt["name"].getDebugName(17) == style
         psname = "ClearCoast-" + style.replace(" ", "")
         assert tt["name"].getDebugName(4) == "Clear Coast " + style
         assert tt["name"].getDebugName(6) == psname
         bold = weight == 700
         assert tt["OS/2"].usWeightClass == weight
         assert tt["OS/2"].fsSelection == (
-            0x80 | (0x20 if bold else 0) | int(italic) | (0x40 if style == "Regular" else 0)
+            0x80 | (0x20 if bold else 0) | int(italic) | (0x40 if legacy_style == "Regular" else 0)
         )
         assert tt["head"].macStyle == int(bold) | (2 if italic else 0)
         assert tt["post"].italicAngle == (-10 if italic else 0)
@@ -64,14 +75,12 @@ def verify(filename, masters, style, weight, italic):
             cff = tt["CFF "].cff
             assert cff.fontNames == [psname]
             assert cff[psname].ItalicAngle == tt["post"].italicAngle
-            assert cff[psname].Weight == ("Bold" if bold else "Regular")
+            assert cff[psname].Weight == weight_name
         assert {"GDEF", "GSUB", "GPOS"} <= set(tt.keys())
         for ch, advance in masters.items():
             compiled_width = tt["hmtx"][cmap[ord(ch)]][0]
-            if bold:
-                assert compiled_width > round(7 * advance)
-            else:
-                assert compiled_width == round(7 * advance)
+            delta = compiled_width - round(7 * advance)
+            assert (delta > 0) - (delta < 0) == (weight > 400) - (weight < 400), (style, ch)
         digit_widths = {tt["hmtx"][cmap[ord(c)]][0] for c in "0123456789 "}
         assert len(digit_widths) == 1
         glyphset = tt.getGlyphSet()
@@ -82,8 +91,12 @@ def verify(filename, masters, style, weight, italic):
                 assert pen.bounds is not None, f"Missing ink U+{c:04X}"
             if ud.combining(chr(c)):
                 assert tt["hmtx"][gid][0] == 0
-        # Eth keeps a single counter and IJ keeps two separate letters at bold weight.
-        for ch, contours in {"ð": 2, "Ĳ": 2, "g": 3, "0": 3}.items():
+        # Keep small counters open and adjacent marks separate even at the extremes.
+        contours_by_char = {
+            "ð": 2, "Ĳ": 2, "g": 3, "0": 3, "e": 2, "8": 3, "“": 2, "″": 2,
+            "⁄": 1, "%": 5, "ą": 2, "į": 2, "Ų": 1, "ţ": 1, "đ": 2,
+        }
+        for ch, contours in contours_by_char.items():
             recording = RecordingPen()
             glyphset[cmap[ord(ch)]].draw(recording)
             assert sum(op == "moveTo" for op, _ in recording.value) == contours, (style, ch)
@@ -123,7 +136,7 @@ if __name__ == "__main__":
     masters = {g.attrib["data-char"]: float(g.attrib["data-advance"]) for g in defs}
     faces = {}
     with ZipFile(FONT_DIR / "ClearCoast-Desktop.zip") as archive:
-        assert len(archive.namelist()) == 4
+        assert len(archive.namelist()) == len(STYLES)
         for label, weight, italic in STYLES:
             prefix = FONT_DIR / ("ClearCoast-" + label.replace(" ", ""))
             results = [
@@ -139,15 +152,26 @@ if __name__ == "__main__":
     regular_map = faces["Regular"][0]
     assert len(regular_map) == 474
     assert all(face[0] == regular_map for face in faces.values())
-    for upright, leaning in [("Regular", "Italic"), ("Bold", "Bold Italic")]:
-        _, flat_ink, flat_marks = faces[upright]
-        _, slanted_ink, slanted_marks = faces[leaning]
-        assert abs(slanted_ink / flat_ink - 1) < 0.01
+    for name in WEIGHTS:
+        _, flat_ink, flat_marks = faces[name]
+        _, slanted_ink, slanted_marks = faces["Italic" if name == "Regular" else name + " Italic"]
+        # Grid rounding can shift either stem of n by one font unit across its x-height.
+        assert abs(slanted_ink - flat_ink) < max(flat_ink * 0.01, 2 * 553), name
         for old, new in zip(flat_marks[1:], slanted_marks[1:]):
             assert new[4] == old[4]
             assert abs(new[3] - old[3] - old[4] * tan(radians(10))) <= 2
-    for normal, heavy in [("Regular", "Bold"), ("Italic", "Bold Italic")]:
-        assert faces[heavy][1] > faces[normal][1] * 1.25
-    print(
-        "All 12 fonts passed: identical 474-character coverage, style linking, shaping, weights, and slanted accent positioning. Desktop archive matches the four TTFs."
-    )
+    for italic in (False, True):
+        areas = [faces[label][1] for label, _, lean in STYLES if italic == lean]
+        assert all(b > a * 1.04 for a, b in zip(areas, areas[1:])), areas
+        assert areas[6] > areas[3] * 1.25
+
+    css = (FONT_DIR / "clear-coast.css").read_text(encoding="utf-8")
+    rules = re.findall(r"@font-face\s*\{([^}]+)\}", css)
+    assert len(rules) == len(STYLES)
+    for label, weight, italic in STYLES:
+        url = f'url("./ClearCoast-{label.replace(" ", "")}.woff2")'
+        rule, = [rule for rule in rules if url in rule]
+        assert f"font-weight: {weight};" in rule
+        assert f"font-style: {'italic' if italic else 'normal'};" in rule
+    print(f"All {len(STYLES) * 3} fonts passed. Each has 474 characters. "
+          "All nine weights increase in ink, and the web styles and desktop archive match.")

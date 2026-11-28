@@ -6,7 +6,7 @@
 #   "skia-pathops==0.9.2",
 # ]
 # ///
-"""Build the four Clear Coast styles as OpenType, TrueType, and web WOFF2."""
+"""Build all Clear Coast weights and italics as OpenType, TrueType, and web WOFF2."""
 
 import unicodedata as ud
 from pathlib import Path
@@ -26,14 +26,14 @@ from fontbuild.accents import BOTTOM, MARKS, TOP, add_accents, base_anchor
 from fontbuild.characters import add_characters
 from fontbuild.geometry import Glyph, path, read_masters
 from fontbuild.spacing import KERN
-from fontbuild.styles import STYLES, add_weight, bold_glyphs, italic_masters
+from fontbuild.styles import STYLES, add_weight, apply_weight, italic_masters
 
 ROOT = Path(__file__).resolve().parent
 SCALE = 7
 EM = 1000
 BASELINE = 700
 FAMILY = "Clear Coast"
-VERSION = "1.000"
+VERSION = "1.100"
 # OpenType timestamps count seconds from 1904-01-01. Pin the release date.
 RELEASE_TIME = 3878668800
 
@@ -106,9 +106,9 @@ def build_font(g, features, out, truetype, style):
             ),
         )
     }
-    if style.bold:
+    if style.factor:
         fallback = glyphs[".notdef"]
-        glyphs[".notdef"] = Glyph(fallback.advance, add_weight(fallback.ink, 4.8, keep_height=True))
+        glyphs[".notdef"] = Glyph(fallback.advance, add_weight(fallback.ink, 4.8 * style.factor, keep_height=True))
     glyphs.update({name(c): g[c] for c in sorted(g)})
     assert len(glyphs) == len(g) + 1
     fb = FontBuilder(EM, isTTF=truetype)
@@ -143,7 +143,7 @@ def build_font(g, features, out, truetype, style):
             {
                 "FullName": f"{FAMILY} {style.label}",
                 "FamilyName": FAMILY,
-                "Weight": "Bold" if style.bold else "Regular",
+                "Weight": style.weight_name,
                 "version": VERSION,
                 **({"ItalicAngle": -style.angle} if style.angle else {}),
             },
@@ -153,10 +153,16 @@ def build_font(g, features, out, truetype, style):
     fb.setupHorizontalMetrics(metrics)
     caret = {"caretSlopeRise": 1000, "caretSlopeRun": round(1000 * style.lean)} if style.angle else {}
     fb.setupHorizontalHeader(ascent=948, descent=-252, lineGap=0, **caret)
+    # Legacy menus allow four linked faces per family. Give each extra weight
+    # its own upright/italic pair, and group all weights in modern font menus.
+    standard = style.weight in (400, 700)
+    legacy_style = style.label if standard else ("Italic" if style.angle else "Regular")
     fb.setupNameTable(
         {
-            "familyName": FAMILY,
-            "styleName": style.label,
+            "familyName": FAMILY if standard else f"{FAMILY} {style.weight_name}",
+            "styleName": legacy_style,
+            "typographicFamily": FAMILY,
+            "typographicSubfamily": style.label,
             "fullName": f"{FAMILY} {style.label}",
             "psName": style.psname,
             "uniqueFontIdentifier": f"{style.psname};{VERSION}",
@@ -172,7 +178,7 @@ def build_font(g, features, out, truetype, style):
         fsSelection=0x80
         | (0x20 if style.bold else 0)
         | (1 if style.angle else 0)
-        | (0x40 if style.label == "Regular" else 0),
+        | (0x40 if legacy_style == "Regular" else 0),
         fsType=0,
         sTypoAscender=948,
         sTypoDescender=-252,
@@ -183,11 +189,11 @@ def build_font(g, features, out, truetype, style):
         sCapHeight=700,
         usDefaultChar=0,
         usBreakChar=32,
-        yStrikeoutSize=72 if style.bold else 53,
+        yStrikeoutSize=round(53 + 19 * style.factor),
         yStrikeoutPosition=294,
     )
     fb.font["OS/2"].recalcCodePageRanges(fb.font)
-    fb.setupPost(underlinePosition=-86, underlineThickness=72 if style.bold else 54, italicAngle=-style.angle)
+    fb.setupPost(underlinePosition=-86, underlineThickness=round(54 + 18 * style.factor), italicAngle=-style.angle)
     fb.font["head"].macStyle = int(style.bold) | (2 if style.angle else 0)
     fb.font["head"].fontRevision = float(VERSION)
     fb.font["head"].created = fb.font["head"].modified = RELEASE_TIME
@@ -202,10 +208,9 @@ def build_style(style, staging):
     florin_stem = glyphs["f"].ink
     if style.angle:
         italic_masters(glyphs)
-    add_characters(glyphs, florin_stem)
-    if style.bold:
-        bold_glyphs(glyphs)
-    add_accents(glyphs, bold=style.bold)
+    add_characters(glyphs, florin_stem, max(0, style.factor - 1))
+    apply_weight(glyphs, style.factor)
+    add_accents(glyphs, style.factor)
     features = layout(glyphs, style)
     build_font(glyphs, features, staging / (style.psname + ".otf"), False, style)
     ttf = staging / (style.psname + ".ttf")
@@ -233,9 +238,20 @@ def main():
                 entry.create_system = 3
                 entry.external_attr = 0o100644 << 16
                 zipfile.writestr(entry, ttf.read_bytes(), compress_type=ZIP_DEFLATED)
+        rules = [
+            f'@font-face {{\n'
+            f'  font-family: "{FAMILY}";\n'
+            f'  src: url("./{style.psname}.woff2") format("woff2");\n'
+            f'  font-weight: {style.weight};\n'
+            f'  font-style: {"italic" if style.angle else "normal"};\n'
+            f'  font-display: swap;\n'
+            f'}}\n'
+            for style in STYLES
+        ]
+        (staging / "clear-coast.css").write_text("\n".join(rules), encoding="utf-8", newline="\n")
         for file in sorted(staging.iterdir()):
             file.replace(dest / file.name)
-    print(f"{FAMILY} {VERSION}: four styles, {len(coverages[0])} Unicode characters each, OTF / TTF / WOFF2.")
+    print(f"{FAMILY} {VERSION}: {len(STYLES)} styles, {len(coverages[0])} Unicode characters each, OTF / TTF / WOFF2.")
 
 
 if __name__ == "__main__":

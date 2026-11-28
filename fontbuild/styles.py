@@ -5,14 +5,21 @@ from math import radians, tan
 
 import pathops
 
-from .geometry import Glyph, path, place, union
+from .geometry import Glyph, cut, path, place, union
 
 
 @dataclass(frozen=True)
 class Style:
-    label: str
+    weight_name: str
     weight: int
+    factor: float  # Stroke offset relative to the approved Bold drawing.
     angle: int = 0
+
+    @property
+    def label(self):
+        if self.angle:
+            return "Italic" if self.weight == 400 else self.weight_name + " Italic"
+        return self.weight_name
 
     @property
     def bold(self):
@@ -31,12 +38,18 @@ class Style:
         return self.lean * (60 - y)
 
 
-STYLES = (
-    Style("Regular", 400),
-    Style("Bold", 700),
-    Style("Italic", 400, 10),
-    Style("Bold Italic", 700, 10),
+WEIGHTS = (
+    ("Thin", 100, -1.45),
+    ("Extra Light", 200, -0.95),
+    ("Light", 300, -0.48),
+    ("Regular", 400, 0),
+    ("Medium", 500, 1 / 3),
+    ("Semi Bold", 600, 2 / 3),
+    ("Bold", 700, 1),
+    ("Extra Bold", 800, 1.45),
+    ("Black", 900, 1.9),
 )
+STYLES = tuple(Style(name, weight, factor, angle) for name, weight, factor in WEIGHTS for angle in (0, 10))
 
 # These are drawn upright in the same space as Regular. The shared slant is
 # applied after composition, so each accent follows the angle of its letter.
@@ -64,22 +77,23 @@ def italic_masters(glyphs):
 
 
 def add_weight(ink, growth, keep_height):
-    """Grow each stroke, with less expansion across horizontal strokes."""
-    if not len(ink):
+    """Offset both edges of each stroke. Horizontal strokes change more gradually."""
+    if not growth or not len(ink):
         return ink
-    # The temporary stretch gives the offset an elliptical pen. Taking the
-    # union grows the filled side of each contour, including inside the bowls.
+    # The temporary stretch gives the offset an elliptical pen. Cutting the
+    # edge away thins a stroke. Adding it thickens the stroke.
     stretched = place(ink, sy=1.22)
     edge = pathops.Path(stretched)
-    edge.stroke(growth, pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 2)
+    edge.stroke(abs(growth), pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 2)
     edge.convertConicsToQuads(0.04)
-    heavy = place(union(stretched, edge), sy=1 / 1.22)
+    offset = union(stretched, edge) if growth > 0 else cut(stretched, edge)
+    result = place(offset, sy=1 / 1.22)
     _, top, _, bottom = ink.bounds
     if keep_height and bottom - top >= 40:
-        _, new_top, _, new_bottom = heavy.bounds
+        _, new_top, _, new_bottom = result.bounds
         sy = (bottom - top) / (new_bottom - new_top)
-        heavy = place(heavy, y=top - new_top * sy, sy=sy)
-    return heavy
+        result = place(result, y=top - new_top * sy, sy=sy)
+    return result
 
 
 # Small internal details get a lighter treatment than full-size letters.
@@ -87,16 +101,28 @@ SMALL_FORMS = "ªº¹²³⁰⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉¼½
 DENSE_FORMS = "@%&æœÆŒßẞ§₩₹"
 
 
-def bold_glyphs(glyphs):
+def apply_weight(glyphs, factor):
+    if not factor:
+        return
     # Leave a notch between the crossbar and the bowl of eth at the heavier weight.
-    glyphs["ð"] = Glyph(
-        glyphs["ð"].advance,
-        path("""M21 -3L27 -11C34 -7 40 -3 46 2L61 -7L67 0L53 9
-             C70 27 81 46 81 66C81 88 66 101.5 43 101.5C20 101.5 5 86 5 64
-             C5 43 20 28 41 28C48 28 54 30 60 34C55 26 48 18 42 13
-             L25 21L20 14L35 7Z M67 65C67 50 57 40 43 40C29 40 19.5 50 19.5 65
-             C19.5 80 29 89.5 43 89.5C58 89.5 67 80 67 65Z"""),
-    )
+    if factor > 0:
+        glyphs["ð"] = Glyph(
+            glyphs["ð"].advance,
+            path("""M21 -3L27 -11C34 -7 40 -3 46 2L61 -7L67 0L53 9
+                 C70 27 81 46 81 66C81 88 66 101.5 43 101.5C20 101.5 5 86 5 64
+                 C5 43 20 28 41 28C48 28 54 30 60 34C55 26 48 18 42 13
+                 L25 21L20 14L35 7Z M67 65C67 50 57 40 43 40C29 40 19.5 50 19.5 65
+                 C19.5 80 29 89.5 43 89.5C58 89.5 67 80 67 65Z"""),
+        )
+    # Give paired punctuation more space once its original Bold spacing runs out.
+    if factor > 1:
+        extra = (factor - 1) * 8
+        for pair, single, spacing in (
+            ('"', "'", 22), ("“", "‘", 23), ("”", "’", 23), ("„", "‚", 23),
+            ("«", "‹", 27), ("»", "›", 27), ("″", "′", 20), ("‟", "‛", 23),
+        ):
+            ink = glyphs[single].ink
+            glyphs[pair] = Glyph(glyphs[pair].advance + extra, union(ink, place(ink, x=spacing + extra)))
     for char, glyph in list(glyphs.items()):
         if not len(glyph.ink):
             continue
@@ -106,10 +132,22 @@ def bold_glyphs(glyphs):
         elif char in DENSE_FORMS:
             growth = 4.8
         # Keep the dot in zero and the tabular advances consistent across digits.
+        if factor < 0 and char in "øØ":
+            growth = 4.8
+        if factor < 0 and char in "%¢⁄*#¥₺≠":
+            growth = 3.8
+        # On compact glyphs reserve room for the hook, loop or second bar.
+        if factor > 1 and char in "fƒðℓ±≤≥‰™":
+            growth *= 1 + (factor - 1) * 0.45
+        elif factor > 1 and char == "₩":
+            growth *= 1 + (factor - 1) * 0.18
+        else:
+            growth *= factor
         expanded = add_weight(glyph.ink, growth, keep_height=True)
         glyphs[char] = Glyph(glyph.advance + growth, place(expanded, x=growth / 2))
     # The regular IJ is tightly fitted. Space its heavier letters individually
     # to keep the lower bar of the I clear of the hook on J.
-    i, j = glyphs["I"], glyphs["J"]
-    glyphs["Ĳ"] = Glyph(i.advance + j.advance, union(i.ink, place(j.ink, x=i.advance)))
+    if factor > 0:
+        i, j = glyphs["I"], glyphs["J"]
+        glyphs["Ĳ"] = Glyph(i.advance + j.advance, union(i.ink, place(j.ink, x=i.advance)))
     glyphs[" "] = Glyph(glyphs["0"].advance, glyphs[" "].ink)

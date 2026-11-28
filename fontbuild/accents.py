@@ -68,11 +68,14 @@ def base_anchor(char, glyph, mark):
     return x, bottom
 
 
-def add_accents(g, bold=False):
+def add_accents(g, factor):
     def mark_weight(ink):
-        return add_weight(ink, 3, keep_height=False) if bold else ink
+        return add_weight(ink, 3 * factor, keep_height=False)
 
     marks = {ch: mark_weight(ink) for ch, ink in accent_shapes().items()}
+    # The cedilla and ogonek must still touch the base after thinning both outlines.
+    for mark in "\u0327\u0328":
+        marks[mark] = place(marks[mark], y=2 * min(0, factor))
     for mark, ink in marks.items():
         g[mark] = Glyph(0, ink)
     for ch, mark in zip("`´ˆ˜¯˘˙¨˚˝ˇ¸˛", TOP + "\u0327\u0328"):
@@ -107,8 +110,7 @@ def add_accents(g, bold=False):
         for mark in parts[1:]:
             if mark == "\u030c" and base in "dltL":
                 x = {"d": 86, "l": 31, "t": 38, "L": 37}[base]
-                if bold:
-                    x += 6.2
+                x += 6.2 * factor
                 y = 3 if base == "t" else -5
                 accent = place(mark_weight(path("M0 0H10L4 21H-3Z")), x, y)
                 advance = max(advance, x + 13)

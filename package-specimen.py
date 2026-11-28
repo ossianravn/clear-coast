@@ -1,4 +1,4 @@
-"""Package the editable tester and its four webfonts as a single offline HTML file."""
+"""Package the editable tester and its webfonts as a single offline HTML file."""
 import re
 from base64 import b64encode
 from pathlib import Path
@@ -18,8 +18,8 @@ def build():
 
     css, count = re.subn(r'url\("\./(ClearCoast-[A-Za-z]+\.woff2)"\)', embed, css)
     link = '<link rel="stylesheet" href="fonts/clear-coast.css">'
-    if count != 4 or html.count(link) != 1:
-        raise ValueError("Expected one family stylesheet with four local webfonts")
+    if count != 18 or html.count(link) != 1:
+        raise ValueError("Expected one family stylesheet with 18 local webfonts")
     standalone = html.replace(link, f"<style>\n{css}</style>")
     style_link = '<link rel="stylesheet" href="specimen.css">'
     script_tag = '<script defer src="specimen.js"></script>'

@@ -11,12 +11,18 @@ const under = byId("style-under");
 const strike = byId("style-strike");
 const scaleFace = byId("scale-face");
 
-const family = [
-  { name: "Regular", weight: 400, italic: false },
-  { name: "Italic", weight: 400, italic: true },
-  { name: "Bold", weight: 700, italic: false },
-  { name: "Bold Italic", weight: 700, italic: true }
+const blockWeight = byId("block-weight");
+const weights = [
+  [100, "Thin"], [200, "Extra Light"], [300, "Light"],
+  [400, "Regular"], [500, "Medium"], [600, "Semi Bold"],
+  [700, "Bold"], [800, "Extra Bold"], [900, "Black"]
 ];
+const family = [];
+for (const [weight, name] of weights) {
+  blockWeight.add(new Option(weight + " · " + name, weight));
+  const italicName = weight === 400 ? "Italic" : name + " Italic";
+  family.push({ name, weight, italic: false }, { name: italicName, weight, italic: true });
+}
 const storageKey = "clear-coast.specimen.v1";
 const saveStatus = byId("save-status");
 let initialized = false;
@@ -70,7 +76,7 @@ for (const face of family) {
   }
   row.append(examples);
   faces.append(row);
-  scaleFace.add(new Option(face.name, face.name));
+  scaleFace.add(new Option(face.weight + " · " + face.name, face.name));
 }
 
 function syncSample(value, source) {
@@ -184,7 +190,7 @@ function syncToolbar() {
   leading.value = format.leading;
   align.value = format.align;
   ink.value = format.ink;
-  for (const radio of document.querySelectorAll('[name="block-weight"]')) radio.checked = +radio.value === format.weight;
+  blockWeight.value = format.weight;
   for (const tone of tones) byId("block-" + tone).setAttribute("aria-pressed", format[tone]);
 }
 function selectBlock(block) {
@@ -225,7 +231,8 @@ function addBlock(value, format = {}) {
   const block = {
     id: nextId++, row, field,
     format: {
-      kind: type, weight: format.weight === 700 ? 700 : 400, italic: format.italic === true,
+      kind: type, weight: hasOption(blockWeight, format.weight) ? Number(format.weight) : 400,
+      italic: format.italic === true,
       underline: format.underline === true, strike: format.strike === true,
       size: validSize(format.size, blockSize, defaults.size),
       leading: hasOption(leading, format.leading) ? Number(format.leading) : defaults.leading,
@@ -253,9 +260,7 @@ byId("remove-block").addEventListener("click", () => {
   neighbor.querySelector("textarea").focus();
 });
 kind.addEventListener("change", () => updateBlock({ kind: kind.value, ...blockDefaults[kind.value] }));
-for (const radio of document.querySelectorAll('[name="block-weight"]')) {
-  radio.addEventListener("change", () => updateBlock({ weight: +radio.value }));
-}
+blockWeight.addEventListener("change", () => updateBlock({ weight: +blockWeight.value }));
 for (const tone of tones) {
   byId("block-" + tone).addEventListener("click", () => updateBlock({ [tone]: !selected.format[tone] }));
 }
@@ -337,7 +342,7 @@ function restoreDraft() {
   const view = draft.compare === true ? "compare" : "all";
   document.querySelector('input[name="view"][value="' + view + '"]').checked = true;
   applyStyles();
-  scaleFace.value = hasOption(scaleFace, draft.scale) ? draft.scale : family[0].name;
+  scaleFace.value = hasOption(scaleFace, draft.scale) ? draft.scale : "Regular";
   applyScaleFace();
   if (savedBlocks.length) reportSave("Saved in this browser");
   initialized = true;

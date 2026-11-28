@@ -3,7 +3,7 @@
 from .geometry import Glyph, cut, oval, path, place, rect, stroke, union
 
 
-def add_characters(g, florin_stem):
+def add_characters(g, florin_stem, extra_weight=0):
     def add(char, advance, *parts):
         g[char] = Glyph(advance, union(*parts))
 
@@ -97,7 +97,7 @@ def add_characters(g, florin_stem):
         "@",
         141,
         stroke(
-            "M111 99C100 109 87 114 68 114C32 114 8 92 8 58C8 24 34 0 71 0C107 0 132 19 132 49C132 72 121 86 109 86C101 86 97 81 98 71L103 28",
+            f"M111 {99 + 8 * extra_weight:g}C100 109 87 114 68 114C32 114 8 92 8 58C8 24 34 0 71 0C107 0 132 19 132 49C132 72 121 86 109 86C101 86 97 81 98 71L103 28",
             9,
         ),
         path(
@@ -222,7 +222,7 @@ def add_characters(g, florin_stem):
     add("þ", 85, use("p"), rect(7.67, -4, 14.48, 40))
     add("Ð", 105, use("D", 2), rect(0, 44, 54, 10))
     add("Đ", 105, use("Ð"))
-    add("đ", 88, use("d"), rect(43, 5, 44, 9))
+    add("đ", 88, use("d"), rect(43, 5 - 9 * extra_weight, 44, 9))
     add(
         "ð",
         87,
@@ -234,7 +234,7 @@ def add_characters(g, florin_stem):
         add(new, width, use(base, 3), stroke(bar, 10))
     for new, base, x, y, w in [
         ("Ħ", "H", 1, 18, 102),
-        ("ħ", "h", 0, 5, 46),
+        ("ħ", "h", 0, 5 - 9 * extra_weight, 46),
         ("Ŧ", "T", 15, 44, 59),
         ("ŧ", "t", 4, 49, 44),
     ]:

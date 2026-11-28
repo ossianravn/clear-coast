@@ -26,10 +26,10 @@
     <section id="specimen" aria-labelledby="family-name">
       <div class="family-heading">
         <h1 id="family-name">Clear Coast</h1>
-        <p>Sans serif <span>·</span> 4 styles <span>·</span> Extended Latin</p>
+        <p>Sans serif <span>·</span> 9 weights, each with an italic <span>·</span> Extended Latin</p>
       </div>
       <div class="hero">
-        <textarea id="hero-text" class="proof" aria-label="Edit the display sample and all four style previews" rows="1" placeholder="Type your own text" spellcheck="false">Salt in the air, light on the water.</textarea>
+        <textarea id="hero-text" class="proof" aria-label="Edit the display sample and all style previews" rows="1" placeholder="Type your own text" spellcheck="false">Salt in the air, light on the water.</textarea>
       </div>
       <div class="sample-bar">
         <label for="preset">Preview text</label>
@@ -51,12 +51,9 @@
       </div>
       <div class="workbench">
         <aside class="settings" aria-label="Selected block settings">
-          <fieldset><legend>Weight</legend>
-            <div class="segments">
-              <label><input type="radio" name="block-weight" value="400" checked><span>Regular</span></label>
-              <label><input type="radio" name="block-weight" value="700"><span>Bold</span></label>
-            </div>
-          </fieldset>
+          <label class="setting-row" for="block-weight">Weight
+            <select id="block-weight"></select>
+          </label>
           <label class="setting-row" for="leading">Line height
             <select id="leading"><option value="1.15">1.15</option><option value="1.35">1.35</option><option value="1.5">1.5</option><option value="1.75">1.75</option><option value="2">2</option></select>
           </label>
@@ -95,7 +92,7 @@
         <button class="text-btn" id="reset-styles" title="Reset shared preview text, size and decorations">Reset preview</button>
       </div>
       <div class="style-controls">
-        <textarea id="preview-text" rows="1" aria-label="Preview text for all four styles" placeholder="Type here to preview all four styles" spellcheck="false"></textarea>
+        <textarea id="preview-text" rows="1" aria-label="Preview text for all styles" placeholder="Type here to preview all styles" spellcheck="false"></textarea>
         <label class="num"><input id="style-size" type="number" value="48" min="12" max="120" aria-label="Style preview size in pixels"> px</label>
         <input type="range" id="style-range" min="12" max="120" value="48" aria-label="Style preview font size">
       </div>
