@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 595 150" role="img" aria-labelledby="first-title">
+  <title id="first-title">Coastline, from the first Clear Coast proof.</title>
+  <defs fill-rule="evenodd">
+    <path id="first-lower-a" data-char="a" data-advance="74" d="     M9 29 C17 23 27 19.5 39 19.5 C56 19.5 65 29 65 47 V100 H55 L54 90     C48 98 39 101.5 29 101.5 C14 101.5 5 93 5 80 C5 63 20 54 45 53 L53.5 52.5 V47     C53.5 35 48 29.5 38 29.5 C28 29.5 20 33 14 37 Z     M53.5 62 L45 62.5 C26 63 16.5 68 16.5 79 C16.5 87 22 91.5 31 91.5     C44 91.5 53.5 82 53.5 68.5 Z" />
+    <path id="first-lower-c" data-char="c" data-advance="68" d="     M62.5 29 L56 37 C51 32.5 45 30 38 30 C24 30 16 42.5 16 60.5     C16 79 24 91 39.5 91 C46.5 91 53 88.5 59 83.5 L65 91.5     C58 98 49 101.5 38.5 101.5 C17 101.5 4 85.5 4 61 C4 36.5 17 19.5 38.5 19.5     C48 19.5 56 23 62.5 29 Z" />
+    <path id="first-lower-e" data-char="e" data-advance="76" d="     M69.5 63.5 H16 C17 81 25.5 91 41 91 C49.5 91 57 88 63 83.5 L68.5 92     C61 97.5 51.5 101.5 40 101.5 C17 101.5 4 85.5 4 61 C4 36.5 17.5 19.5 38 19.5     C58 19.5 69.5 34.5 69.5 56.5 Z     M16.5 54 H57.5 C57 39.5 50.5 29.5 38 29.5 C26 29.5 18 39 16.5 54 Z" />
+    <path id="first-lower-g" data-char="g" data-advance="79" d="     M60 21 H71 V93.5 C71 116 59.5 129 37 129 C25.5 129 15.5 126 8.5 121     L14 112 C21 116.5 28.5 119 37 119 C52 119 59.5 110.5 59.5 95 V88     C54 95 46 99.5 36 99.5 C17 99.5 5 84.5 5 60.5 C5 36 18 19.5 37.5 19.5     C47.5 19.5 55 24 60 31 Z     M59.5 59 C59.5 41 52.5 30 39 30 C25 30 17 42 17 60.5 C17 78.5 24.5 89 38 89     C52 89 59.5 77 59.5 59 Z" />
+    <path id="first-lower-h" data-char="h" data-advance="79" d="     M8 -4 H20 V32 C26 24 34.5 19.5 45 19.5 C62 19.5 71 30 71 49 V100 H59 V50.5     C59 37 54 30 43 30 C29.5 30 20 41.5 20 56 V100 H8 Z" />
+    <path id="first-lower-i" data-char="i" data-advance="30" d="     M9 21 H21 V100 H9 Z M7.5 2 C7.5 -2.2 10.7 -5.5 15 -5.5 C19.3 -5.5 22.5 -2.2 22.5 2     C22.5 6.3 19.3 9.5 15 9.5 C10.7 9.5 7.5 6.3 7.5 2 Z" />
+    <path id="first-lower-l" data-char="l" data-advance="39" d="     M8 -4 H20 V80 C20 87.5 22.5 91 29 91 C31 91 33 90.6 35 90 L36.5 99.5     C33 100.7 29.5 101.5 26 101.5 C14 101.5 8 94 8 81 Z" />
+    <path id="first-lower-n" data-char="n" data-advance="79" d="     M8 21 H18.5 L19.5 32.5 C26 24 34.5 19.5 45 19.5 C62 19.5 71 30 71 49 V100 H59 V50.5     C59 37 54 30 43 30 C29.5 30 20 41.5 20 56 V100 H8 Z" />
+    <path id="first-lower-o" data-char="o" data-advance="79" d="     M74 59.5 C74 84.5 60 101.5 39 101.5 C18 101.5 5 85.5 5 61 C5 36 19 19.5 40.5 19.5     C61.5 19.5 74 35.5 74 59.5 Z     M62 60 C62 41.5 54 30 40 30 C26 30 17 42 17 60.5 C17 79 25 91 39.5 91     C53.5 91 62 78.5 62 60 Z" />
+    <path id="first-lower-s" data-char="s" data-advance="66" d="     M58.5 27.5 L53 36 C47.5 32 40.5 29.5 33 29.5 C23.5 29.5 17.5 34 17.5 40.5     C17.5 47 22.5 50.5 37 55.5 C53.5 61 60.5 67.5 60.5 79 C60.5 93 49 101.5 32.5 101.5     C21 101.5 10.5 98 3.5 92 L9.5 83.5 C16 88.5 24.5 91.5 33 91.5 C43 91.5 49 87 49 80     C49 73.5 44.5 70 29.5 65 C13 59.5 6 53 6 41.5 C6 28.5 17 19.5 33.5 19.5     C43.5 19.5 52 22.5 58.5 27.5 Z" />
+    <path id="first-lower-t" data-char="t" data-advance="52" d="     M13 3 H25 V21 H46 V31 H25 V78 C25 87 29 91 36 91 C40 91 44 89.8 47.5 88 L51 97     C46.5 100 40.5 101.5 34.5 101.5 C20.5 101.5 13 93.5 13 79 V31 H2 V21 H13 Z" />
+    <path id="first-upper-A" data-char="A" data-advance="89" d="     M37.5 0 H51 L87.5 100 H74 L64.5 72.5 H23.5 L14 100 H1 Z     M27.5 62 H60.5 L44 13.5 Z" />
+    <path id="first-upper-C" data-char="C" data-advance="89" d="     M83 11 L75.5 19.5 C69 13.5 60.5 9.5 51 9.5 C30.5 9.5 17.5 26 17.5 50     C17.5 74.5 30.5 90.5 51.5 90.5 C61.5 90.5 70 87 77.5 79.5 L85 87.5     C76 97 64.5 101.5 51 101.5 C22.5 101.5 5 81 5 50.5 C5 20 23.5 -1.5 51 -1.5     C63.5 -1.5 75 3 83 11 Z" />
+    <circle id="first-period" data-char="." data-advance="33" cx="16.5" cy="93" r="7.5" />
+  </defs>
+  <g fill="#172f40" fill-rule="evenodd" transform="translate(6 15)">
+    <use xlink:href="#first-upper-C" x="0" />
+    <use xlink:href="#first-lower-o" x="89" />
+    <use xlink:href="#first-lower-a" x="168" />
+    <use xlink:href="#first-lower-s" x="242" />
+    <use xlink:href="#first-lower-t" x="307" />
+    <use xlink:href="#first-lower-l" x="359" />
+    <use xlink:href="#first-lower-i" x="398" />
+    <use xlink:href="#first-lower-n" x="428" />
+    <use xlink:href="#first-lower-e" x="507" />
+  </g>
+</svg>

@@ -13,7 +13,6 @@ INK = "#172f40"
 BLUE = "#154c74"
 MUTED = "#496071"
 RULE = "#c4cfd0"
-PALE = "#e1edf0"
 # Optical spacing adjustments, in drawing units. Ordinary text uses the side
 # spaces in drawings.svg. Resolve diagonals and overhangs pair by pair.
 KERN = {"Av": -5, "Aw": -4, "Ay": -5, "Ta": -6, "Te": -6, "Th": -1,
@@ -57,92 +56,90 @@ def settings(text, glyphs):
     return placed, cursor
 
 
-def line(parent, glyphs, text, x, baseline, scale, color=INK, lower_ratio=1):
+def line(parent, glyphs, text, x, baseline, scale, color=INK):
     run, width = settings(text, glyphs)
     group = element(parent, "g", transform=f"translate({x} {baseline}) scale({scale:g})",
                     fill=color, fill_rule="evenodd", role="img", aria_label=text)
     element(group, "title").text = text
-    for char, name, offset in run:
-        # Only the short lowercase forms in the height comparison are scaled.
-        # The master's y=100 baseline stays at zero in the placed line.
-        ratio = lower_ratio if char.islower() else 1
-        transform = f"translate({offset} {-100 * ratio:g})"
-        if ratio != 1:
-            transform += f" scale(1 {ratio:.8f})"
-        use = element(group, "use", transform=transform)
+    for _, name, offset in run:
+        use = element(group, "use", transform=f"translate({offset} -100)")
         use.set(f"{{{XLINK}}}href", "#" + name)
     return width * scale
 
 
-def build():
-    drawing = ET.parse(ROOT / "drawings.svg").getroot()
+def drawings(filename):
+    drawing = ET.parse(ROOT / filename).getroot()
     defs = drawing.find(f"{{{SVG}}}defs")
     glyphs = {node.attrib["data-char"]: (node.attrib["id"], int(node.attrib["data-advance"]))
               for node in defs}
-    page = ET.Element(f"{{{SVG}}}svg", {"width": "1120", "height": "1296", "viewBox": "0 0 1120 1296",
+    return defs, glyphs
+
+
+def build():
+    defs, glyphs = drawings("drawings.svg")
+    first_defs, first_glyphs = drawings("first-proof-sample.svg")
+    page = ET.Element(f"{{{SVG}}}svg", {"width": "1184", "height": "1296", "viewBox": "0 0 1184 1296",
                           "role": "img", "aria-labelledby": "proof-title proof-desc", "lang": "en"})
-    element(page, "title", id="proof-title").text = "Clear Coast. Regular, first drawing proof."
+    element(page, "title", id="proof-title").text = "Clear Coast. Regular, second drawing proof."
     element(page, "desc", id="proof-desc").text = (
         "Original letter drawings shown at display and reading sizes. Includes similar shapes, "
-        "two lowercase heights, and the complete set of letters, figures and punctuation drawn so far.")
+        "a comparison of the original and revised drawings, and the complete set of letters, figures and punctuation drawn so far.")
+    defs.extend(first_defs)
     page.append(defs)
-    element(page, "rect", width=1120, height=1296, fill=PAPER)
+    element(page, "rect", width=1184, height=1296, fill=PAPER)
 
     # Header and title
     label(page, 56, 47, "LETTERFORM STUDY")
-    caption(page, 1064, 47, "Regular  /  First proof", size=16, text_anchor="end")
-    guide(page, 56, 65, 1064, 65)
+    caption(page, 1128, 47, "Regular  /  Second proof", size=16, text_anchor="end")
+    guide(page, 56, 65, 1128, 65)
     _, title_width = settings("Clear Coast", glyphs)
-    line(page, glyphs, "Clear Coast", 50, 253, 1010 / title_width)
-    guide(page, 56, 294, 1064, 294)
+    line(page, glyphs, "Clear Coast", 50, 253, 1074 / title_width)
+    guide(page, 56, 294, 1128, 294)
 
     # Two everyday reading sizes alongside a short display passage
     label(page, 56, 333, "DISPLAY")
     line(page, glyphs, "A path follows the shore.", 54, 404, .34)
     line(page, glyphs, "The tide is coming in.", 54, 465, .34)
-    guide(page, 626, 322, 626, 497)
-    label(page, 660, 333, "READING SIZE")
+    guide(page, 664, 322, 664, 497)
+    label(page, 698, 333, "READING SIZE")
     for y, words in [(376, "At low tide, the water leaves a line of shells"),
                      (405, "along the sand. Follow it around the bend"),
                      (434, "and the lighthouse comes into view.")]:
-        line(page, glyphs, words, 659, y, .14)
-    guide(page, 660, 456, 1064, 456)
-    line(page, glyphs, "The ferry leaves at 10:15. Meet at pier 4.", 659, 486, .112)
+        line(page, glyphs, words, 697, y, .14)
+    guide(page, 698, 456, 1128, 456)
+    line(page, glyphs, "The ferry leaves at 10:15. Meet at pier 4.", 697, 486, .112)
 
     # Character distinctions
-    element(page, "rect", x=0, y=531, width=1120, height=218, fill=BLUE)
+    element(page, "rect", x=0, y=531, width=1184, height=218, fill=BLUE)
     label(page, 56, 569, "SIMILAR SHAPES", "#e4eff1")
-    for divider in [285, 505, 817]:
+    for divider in [307, 549, 878]:
         guide(page, divider, 600, divider, 709, "#56809b")
     details = [(56, "Il1", "Capital I, lowercase l, one"),
-               (319, "O0", "Capital O, dotted zero"),
-               (541, "rn m", "Two letters, then one"),
-               (852, "ag", "Two-storey a, open-tail g")]
+               (341, "O0", "Capital O, dotted zero"),
+               (583, "rn m", "Two letters, then one"),
+               (912, "ag", "Two-storey a, open-tail g")]
     for x, sample, note in details:
         line(page, glyphs, sample, x - 2, 662, .64, "#ffffff")
         caption(page, x, 711, note, size=15, color="#f1f5f4")
 
-    # Same capitals, line spacing, and advances in both height studies.
-    label(page, 56, 803, "LOWERCASE HEIGHT")
-    caption(page, 1064, 803, "Same capital height and letter spacing", size=16, text_anchor="end")
-    for x, name, ratio in [(56, "Drawn at 79% of the capital height", 1),
-                           (582, "Comparison at 75%", 75 / 79)]:
-        baseline = 923
-        cap = 70
-        guide(page, x, baseline - cap, x + 470, baseline - cap)
-        guide(page, x, baseline - cap * .79 * ratio, x + 470, baseline - cap * .79 * ratio, "#d4dddf")
-        guide(page, x, baseline, x + 470, baseline)
-        line(page, glyphs, "Haven", x + 6, baseline, cap / 100, lower_ratio=ratio)
-        caption(page, x, 958, name, size=16)
-    guide(page, 56, 996, 1064, 996)
+    # Align both proofs at the same drawing scale and baseline.
+    label(page, 56, 803, "WIDTH AND WEIGHT")
+    caption(page, 1128, 803, "Both drawings shown at the same size", size=16, text_anchor="end")
+    for x, name, source in [(56, "First proof", first_glyphs),
+                            (622, "Revised", glyphs)]:
+        caption(page, x, 847, name, size=16)
+        guide(page, x, 927, x + 488, 927)
+        line(page, source, "Coastline", x - 3, 927, .66)
+        line(page, source, "Along the coast.", x - 1, 968, .14)
+    guide(page, 56, 996, 1128, 996)
 
     # Every master appears at least once on the proof.
     label(page, 56, 1038, "CHARACTER SET")
     line(page, glyphs, "ABCDEFGHIJKLMNOPQRSTUVWXYZ", 53, 1110, .424)
     line(page, glyphs, "abcdefghijklmnopqrstuvwxyz", 54, 1177, .424)
     line(page, glyphs, "0123456789", 54, 1244, .424)
-    guide(page, 430, 1206, 430, 1247)
-    line(page, glyphs, ".,:!-?", 462, 1244, .424)
+    guide(page, 457, 1206, 457, 1247)
+    line(page, glyphs, ".,:!-?", 489, 1244, .424)
 
     ET.indent(page, space="  ")
     xml = ET.tostring(page, encoding="unicode")
