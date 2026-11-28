@@ -17,6 +17,8 @@ Extract the ZIP and install the four TTF files. Select **Clear Coast** in your a
 
 ## Family specimen
 
+[Try Clear Coast in your browser](https://ossianravn.github.io/clear-coast/). The specimen saves your preview text, typesetter blocks, and formatting in this browser as you edit. Reopen the same page to continue. The online tester and an extracted offline copy each keep their own draft.
+
 [Download the editable type tester](https://raw.githubusercontent.com/ossianravn/clear-coast/main/ClearCoast-Specimen.zip). Unzip it and open the HTML file in your browser. All four webfonts are included.
 
 Edit the large display sample or type in **Styles** to see your words in Regular, Italic, Bold, and Bold Italic. Adjust the preview size, turn on underline and strikethrough, or choose **Compare decorations** to see each treatment side by side.

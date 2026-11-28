@@ -72,6 +72,7 @@ nav [aria-current] { background: var(--selected); color: #133f71; }
   display: flex; align-items: center;
 }
 .sample-bar { gap: 12px; padding: 6px 0 20px; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+#save-status { margin-inline-start: auto; }
 .text-btn { color: var(--blue); font-weight: 600; font-size: 14px; padding: 8px 12px; }
 .section-head { gap: 16px; justify-content: space-between; flex-wrap: wrap; margin: 0 0 20px; }
 .section-head h2 { font: 400 clamp(30px, 3vw, 42px)/1.15 var(--family); letter-spacing: -.025em; }

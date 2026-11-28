@@ -17,6 +17,11 @@ const family = [
   { name: "Bold", weight: 700, italic: false },
   { name: "Bold Italic", weight: 700, italic: true }
 ];
+const storageKey = "clear-coast.specimen.v1";
+const saveStatus = byId("save-status");
+let initialized = false;
+let savePending = false;
+
 const samples = {
   coast: hero.defaultValue,
   danish: "Langs kysten går en sti mellem klitterne og det åbne hav.",
@@ -81,6 +86,7 @@ function syncSample(value, source) {
   }
   faces.lang = lang;
   for (const proof of faces.querySelectorAll(".proof")) proof.textContent = value;
+  scheduleSave();
 }
 hero.addEventListener("input", () => syncSample(hero.value, hero));
 preview.addEventListener("input", () => syncSample(preview.value, preview));
@@ -102,6 +108,7 @@ function setStylesSize(size) {
   stylesRange.value = size;
   stylesRange.setAttribute("aria-valuetext", size + " px");
   faces.style.setProperty("--style-size", size + "px");
+  scheduleSave();
 }
 
 // Accept intermediate input while a number is being typed. Restore a valid value on blur.
@@ -116,7 +123,12 @@ function bindSize(input, update, current) {
 }
 bindSize(stylesSize, setStylesSize, () => +stylesRange.value);
 stylesRange.addEventListener("input", () => setStylesSize(+stylesRange.value));
-byId("styles").addEventListener("change", applyStyles);
+for (const control of [under, strike, ...document.querySelectorAll('input[name="view"]')]) {
+  control.addEventListener("change", () => {
+    applyStyles();
+    scheduleSave();
+  });
+}
 byId("reset-styles").addEventListener("click", () => {
   document.querySelector('input[name="view"][value="all"]').checked = true;
   under.checked = false;
@@ -125,8 +137,12 @@ byId("reset-styles").addEventListener("click", () => {
   setStylesSize(48);
   applyStyles();
 });
-scaleFace.addEventListener("change", () => {
+function applyScaleFace() {
   setFace(document.querySelector(".scale-grid"), family[scaleFace.selectedIndex]);
+}
+scaleFace.addEventListener("change", () => {
+  applyScaleFace();
+  scheduleSave();
 });
 
 const blocks = byId("blocks");
@@ -141,6 +157,7 @@ const blockDefaults = {
   Paragraph: { size: 21, leading: 1.5 },
   Caption: { size: 15, leading: 1.35 }
 };
+const textBlocks = [];
 let selected;
 let nextId = 1;
 
@@ -171,18 +188,30 @@ function syncToolbar() {
   for (const tone of tones) byId("block-" + tone).setAttribute("aria-pressed", format[tone]);
 }
 function selectBlock(block) {
+  if (selected === block) return;
   if (selected) selected.row.classList.remove("active");
   selected = block;
   block.row.classList.add("active");
   syncToolbar();
+  scheduleSave();
 }
 function updateBlock(changes) {
   Object.assign(selected.format, changes);
   drawBlock(selected);
   syncToolbar();
+  scheduleSave();
 }
 
-function addBlock(type, value) {
+function validSize(value, input, fallback) {
+  return Number.isInteger(value) && value >= +input.min && value <= +input.max ? value : fallback;
+}
+
+function hasOption(select, value) {
+  if (typeof value !== "string" && typeof value !== "number") return false;
+  return Array.from(select.options).some(option => option.value === String(value));
+}
+
+function addBlock(value, format = {}) {
   const row = makeElement("div", "block");
   const field = makeElement("textarea", "block-text");
   field.rows = 1;
@@ -191,28 +220,35 @@ function addBlock(type, value) {
   field.value = value;
   row.append(field);
   blocks.append(row);
+  const type = hasOption(kind, format.kind) ? format.kind : "Paragraph";
+  const defaults = blockDefaults[type];
   const block = {
     id: nextId++, row, field,
     format: {
-      kind: type, weight: 400, italic: false, underline: false, strike: false,
-      align: "left", ink: "#18212b", ...blockDefaults[type]
+      kind: type, weight: format.weight === 700 ? 700 : 400, italic: format.italic === true,
+      underline: format.underline === true, strike: format.strike === true,
+      size: validSize(format.size, blockSize, defaults.size),
+      leading: hasOption(leading, format.leading) ? Number(format.leading) : defaults.leading,
+      align: hasOption(align, format.align) ? format.align : "left",
+      ink: typeof format.ink === "string" && /^#[0-9a-f]{6}$/i.test(format.ink) ? format.ink : "#18212b"
     }
   };
+  textBlocks.push(block);
   field.addEventListener("focus", () => selectBlock(block));
-  field.addEventListener("input", () => fit(field));
+  field.addEventListener("input", () => {
+    fit(field);
+    scheduleSave();
+  });
   row.addEventListener("click", () => field.focus());
   drawBlock(block);
   return block;
 }
 
-const heading = addBlock("Heading", "Notes from the shoreline");
-addBlock("Paragraph", "The path bends around a low dune and the sea comes into view. By the harbour wall, a small blue boat lifts with each wave. We sit on the warm stone and listen.");
-addBlock("Caption", "Field notes from the North Sea, late August.");
-selectBlock(heading);
-byId("add-block").addEventListener("click", () => addBlock("Paragraph", "").field.focus());
+byId("add-block").addEventListener("click", () => addBlock("").field.focus());
 byId("remove-block").addEventListener("click", () => {
   const row = selected.row;
   const neighbor = row.previousElementSibling || row.nextElementSibling;
+  textBlocks.splice(textBlocks.indexOf(selected), 1);
   row.remove();
   neighbor.querySelector("textarea").focus();
 });
@@ -248,9 +284,66 @@ function fitAll() {
   for (const field of document.querySelectorAll("textarea")) fit(field);
   markSection();
 }
-syncSample(samples.coast);
-setStylesSize(48);
-applyStyles();
+function reportSave(message) {
+  if (saveStatus.textContent !== message) saveStatus.textContent = message;
+}
+
+function scheduleSave() {
+  // A single action can update several controls. Save their final values together.
+  if (!initialized || savePending) return;
+  savePending = true;
+  queueMicrotask(() => {
+    savePending = false;
+    const draft = {
+      sample: hero.value, size: +stylesRange.value, compare: faces.classList.contains("compare"),
+      underline: under.checked, strike: strike.checked, scale: scaleFace.value,
+      selected: textBlocks.indexOf(selected),
+      blocks: textBlocks.map(({ field, format }) => ({ text: field.value, format }))
+    };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(draft));
+      reportSave("Saved in this browser");
+    } catch {
+      reportSave("Couldn’t save these edits. Copy your text before refreshing.");
+    }
+  });
+}
+
+function readDraft() {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey)) || {};
+  } catch {
+    return {};
+  }
+}
+
+function restoreDraft() {
+  const draft = readDraft();
+  const savedBlocks = Array.isArray(draft.blocks)
+    ? draft.blocks.filter(block => typeof block?.text === "string") : [];
+  if (savedBlocks.length) {
+    for (const block of savedBlocks) addBlock(block.text, block.format || {});
+  } else {
+    addBlock("Notes from the shoreline", { kind: "Heading" });
+    addBlock("The path bends around a low dune and the sea comes into view. By the harbour wall, a small blue boat lifts with each wave. We sit on the warm stone and listen.");
+    addBlock("Field notes from the North Sea, late August.", { kind: "Caption" });
+  }
+  const index = Number.isInteger(draft.selected) ? draft.selected : 0;
+  selectBlock(textBlocks[index] || textBlocks[0]);
+  syncSample(typeof draft.sample === "string" ? draft.sample : samples.coast);
+  setStylesSize(validSize(draft.size, stylesSize, 48));
+  under.checked = draft.underline === true;
+  strike.checked = draft.strike === true;
+  const view = draft.compare === true ? "compare" : "all";
+  document.querySelector('input[name="view"][value="' + view + '"]').checked = true;
+  applyStyles();
+  scaleFace.value = hasOption(scaleFace, draft.scale) ? draft.scale : family[0].name;
+  applyScaleFace();
+  if (savedBlocks.length) reportSave("Saved in this browser");
+  initialized = true;
+}
+
+restoreDraft();
 markSection();
 window.addEventListener("scroll", markSection, { passive: true });
 window.addEventListener("resize", fitAll);
