@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clear Coast family specimen</title>
+  <link rel="stylesheet" href="fonts/clear-coast.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #faf9f4;
+      color: #172f40;
+      font: 400 16px/1.4 "Clear Coast", sans-serif;
+      font-synthesis: none;
+    }
+    main { max-width: 1200px; margin: auto; padding: 30px 5% 28px; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 1em; border-bottom: 2px solid #214963; padding-bottom: 14px; }
+    h1 { margin: 0; font-weight: 400; font-size: clamp(36px, 5vw, 55px); line-height: 1.2; }
+    header span, th, .style-name, .mobile-label { color: #31566b; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    col:first-child { width: 43%; }
+    th, td { text-align: left; vertical-align: baseline; }
+    thead th { padding: 16px 0 10px; font-size: 15px; font-weight: 400; }
+    .style-name { padding: 15px 0 0; border-top: 1px solid #c5cfcf; font-size: 16px; font-weight: 400; }
+    .sample td { padding: 3px 0 6px; font-size: clamp(24px, 2.65vw, 32px); line-height: 1.45; }
+    .repertoire td { padding: 0 0 17px; font-size: 17px; }
+    tbody:last-child .repertoire td { border-bottom: 1px solid #c5cfcf; }
+    .underline, .strike { text-decoration-thickness: from-font; }
+    .underline { text-decoration-line: underline; text-decoration-skip-ink: auto; }
+    .strike { text-decoration-line: line-through; }
+    .mobile-label { display: none; }
+    @media (max-width: 800px) {
+      thead, colgroup { display: none; }
+      table, tbody, tr, td, th { display: block; }
+      .sample { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sample td:first-child { grid-column: 1 / -1; }
+      .sample td { font-size: clamp(17px, 4.3vw, 28px); }
+      .mobile-label { display: block; margin: 3px 0; font: 400 13px/1.3 "Clear Coast", sans-serif; }
+      .repertoire td { font-size: 15px; padding-top: 4px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header><h1>Clear Coast</h1><span>Family specimen</span></header>
+    <table aria-label="Clear Coast styles with underlining and strikethrough">
+      <colgroup><col><col><col></colgroup>
+      <thead><tr><th scope="col">Plain</th><th scope="col">Underline</th><th scope="col">Strikethrough</th></tr></thead>
+      <tbody style="font-weight: 400; font-style: normal">
+        <tr><th class="style-name" scope="rowgroup" colspan="3" style="font-style: normal">Regular</th></tr>
+        <tr class="sample">
+          <td>An afternoon on Ærø.</td>
+          <td><span class="mobile-label">Underline</span><span class="underline">Sailing by the pier</span></td>
+          <td><span class="mobile-label">Strikethrough</span><span class="strike">Sailing by the pier</span></td>
+        </tr>
+        <tr class="repertoire"><td colspan="3">Dvořák · Œuvre · Straße · Łódź · Þingvellir · Ĳssel · ½ · 25,50 €</td></tr>
+      </tbody>
+      <tbody style="font-weight: 700; font-style: normal">
+        <tr><th class="style-name" scope="rowgroup" colspan="3" style="font-style: normal">Bold</th></tr>
+        <tr class="sample">
+          <td>An afternoon on Ærø.</td>
+          <td><span class="mobile-label">Underline</span><span class="underline">Sailing by the pier</span></td>
+          <td><span class="mobile-label">Strikethrough</span><span class="strike">Sailing by the pier</span></td>
+        </tr>
+        <tr class="repertoire"><td colspan="3">Dvořák · Œuvre · Straße · Łódź · Þingvellir · Ĳssel · ½ · 25,50 €</td></tr>
+      </tbody>
+      <tbody style="font-weight: 400; font-style: italic">
+        <tr><th class="style-name" scope="rowgroup" colspan="3" style="font-style: normal">Italic</th></tr>
+        <tr class="sample">
+          <td>An afternoon on Ærø.</td>
+          <td><span class="mobile-label">Underline</span><span class="underline">Sailing by the pier</span></td>
+          <td><span class="mobile-label">Strikethrough</span><span class="strike">Sailing by the pier</span></td>
+        </tr>
+        <tr class="repertoire"><td colspan="3">Dvořák · Œuvre · Straße · Łódź · Þingvellir · Ĳssel · ½ · 25,50 €</td></tr>
+      </tbody>
+      <tbody style="font-weight: 700; font-style: italic">
+        <tr><th class="style-name" scope="rowgroup" colspan="3" style="font-style: normal">Bold Italic</th></tr>
+        <tr class="sample">
+          <td>An afternoon on Ærø.</td>
+          <td><span class="mobile-label">Underline</span><span class="underline">Sailing by the pier</span></td>
+          <td><span class="mobile-label">Strikethrough</span><span class="strike">Sailing by the pier</span></td>
+        </tr>
+        <tr class="repertoire"><td colspan="3">Dvořák · Œuvre · Straße · Łódź · Þingvellir · Ĳssel · ½ · 25,50 €</td></tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

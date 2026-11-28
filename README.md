@@ -15,7 +15,11 @@ Extract the ZIP and install the four TTF files. Select **Clear Coast** in your a
 | Italic | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.ttf) | [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.otf) | [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.woff2) |
 | Bold Italic | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-BoldItalic.ttf) | [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-BoldItalic.otf) | [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-BoldItalic.woff2) |
 
-![Clear Coast in Regular, Bold, Italic, and Bold Italic with accented letters, fractions and currency.](clear-coast-family-preview.png)
+## Family specimen
+
+Compare **Sailing by the pier** underlined and struck through in each style. The underline breaks around the tails of the **g**, **y**, and **p**. [View the full-size family specimen](clear-coast-family-preview.png).
+
+![Clear Coast Regular, Bold, Italic, and Bold Italic. Each row shows plain text, underline, and strikethrough.](clear-coast-family-preview.png)
 
 The italics lean 10 degrees. The **f** descends below the line, the two-storey **a** has a small exit stroke, and the **t** turns upward at its foot.
 
@@ -49,7 +53,7 @@ Read the paragraph on the right at its original size. In the blue strip, compare
 
 Read **Coasting** across the three drawings. The middle and right samples have the same letter spacing and stroke weight. In the right sample, the **C** has horizontal ends, the **t** finishes with a flat foot, and the **g** has two loops. The line below each word shows the same details at paragraph size.
 
-The SVG review sheet shows the original 68 drawings. The font adds accented letters and symbols in the same style.
+The last row shows underline and strikethrough in Regular. The SVG review sheet shows the original 68 drawings. The font adds accented letters and symbols in the same style.
 
 ## Build and check the font
 
@@ -58,6 +62,8 @@ Run `uv run build-font.py` to regenerate all 12 fonts and the desktop ZIP in `fo
 ## Drawings
 
 Each character in [drawings.svg](drawings.svg) has an outline and an advance, the distance to the next character. The capital line is at 0, the top of a flat lowercase letter is at 21, and the baseline is at 100. Rounded letters extend slightly past those lines to look the same height as their flat neighbors.
+
+The [family specimen source](family-specimen.html) loads the four released webfonts and uses CSS text decoration. Open it through a local web server to see your browser’s rendering. To refresh the family preview, capture its `main` element at a viewport width of 1120 pixels after the fonts load.
 
 After editing a drawing, run `python build-specimen.py` to rebuild the standalone SVG. The script uses Python's standard library. The comparison uses saved letters from the [first proof](first-proof-sample.svg) and [second proof](second-proof-sample.svg). To refresh the README image with ImageMagick, run `magick -background none RSVG:clear-coast.svg -strip clear-coast-preview.png`.
 

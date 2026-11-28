@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1184" height="1296" viewBox="0 0 1184 1296" role="img" aria-labelledby="proof-title proof-desc" lang="en">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1184" height="1474" viewBox="0 0 1184 1474" role="img" aria-labelledby="proof-title proof-desc" lang="en">
   <title id="proof-title">Clear Coast. Regular, third drawing proof.</title>
-  <desc id="proof-desc">Original letter drawings shown at display and reading sizes. Includes similar shapes, a comparison of the three drawings, and the complete set of letters, figures and punctuation drawn so far.</desc>
+  <desc id="proof-desc">Original letter drawings shown at display and reading sizes. Includes similar shapes, a comparison of the three drawings, the character set, and examples of underline and strikethrough.</desc>
   <defs id="drawings" fill-rule="evenodd">
     <path id="lower-a" data-char="a" data-advance="80" d="     M8.1 42.9 C10.7 28.7 23.3 19.5 40.5 19.5 C59.9 19.5 70.7 30.2 70.7 48.1     V100 H58 L57.2 90 C51.6 97.7 42.1 101.5 30.3 101.5 C14.9 101.5 4.5 92.4 4.5 78.7     C4.5 63.1 17.9 53.2 39.8 53.2 H56.7 V48.1 C56.7 37.2 50.6 31.1 40.4 31.1     C30.6 31.1 23.8 35.4 21.8 43.3 Z     M56.7 63.9 H40.5 C26.2 63.9 18.6 68.7 18.6 78.2 C18.6 85.5 24.2 90 33.1 90     C46.9 90 56.7 80.6 56.7 67.2 Z" />
     <path id="lower-b" data-char="b" data-advance="85" d="     M7.67 -4 H22.15 V29.37 C28.54 21.47 36.21 19.5 46.86 19.5     C67.09 19.5 80.72 35.8 80.72 59.05 C80.72 83.74 66.03 101.5 45.79 101.5     C34.08 101.5 26.18 98.34 20.85 91.42 L19.93 100 H7.67 Z     M21.62 60.5 C21.62 79.38 29.29 89.38 43.66 89.38 C58.57 89.38 66.25 78.9 66.25 59.53     C66.25 41.62 59.11 31.62 44.73 31.62 C29.82 31.62 21.62 42.58 21.62 60.5 Z" />
@@ -110,8 +110,12 @@
     <path id="second-upper-A" data-char="A" data-advance="95" d="M39.36 0 H54.9 L94.43 100 H78.22 L68.1 72.96 H25.62 L15.5 100 H-0.18 Z M30.5 61.13 H63.22 L46.86 16.85 Z" />
     <path id="second-upper-C" data-char="C" data-advance="96" d="M90.43 11.81 L81.22 21.52 C74.23 15.53 65.04 11.2 54.82 11.2 C32.79 11.2 19.66 27.03 19.66 50.32 C19.66 74.1 32.79 88.89 55.36 88.89 C66.11 88.89 75.27 85.1 83.33 77.79 L92.58 86.78 C82.91 96.11 69.34 101.5 54.82 101.5 C24.19 101.5 4.53 80.4 4.53 50.81 C4.53 21.21 25.26 -1.5 54.82 -1.5 C68.26 -1.5 81.83 3.81 90.43 11.81 Z" />
     <circle id="second-period" data-char="." data-advance="34" cx="17.08" cy="92.35" r="8.15" />
+    <mask id="underline-gaps" maskUnits="userSpaceOnUse" x="56" y="1367" width="404.26000000000005" height="85">
+      <rect x="56" y="1367" width="404.26000000000005" height="85" fill="white" />
+      <use stroke="black" stroke-width="9" stroke-linejoin="round" xlink:href="#underlined-letters" />
+    </mask>
   </defs>
-  <rect width="1184" height="1296" fill="#faf9f4" />
+  <rect width="1184" height="1474" fill="#faf9f4" />
   <text x="56" y="47" font-size="13" fill="#154c74" font-family="Segoe UI, Arial, sans-serif" font-weight="650" letter-spacing="1.5">LETTERFORM STUDY</text>
   <text x="1128" y="47" font-size="16" fill="#496071" font-family="Segoe UI, Arial, sans-serif" text-anchor="end">Regular  /  Third proof</text>
   <line x1="56" y1="65" x2="1128" y2="65" stroke="#c4cfd0" stroke-width="1" />
@@ -530,5 +534,53 @@
     <use transform="translate(102 -100)" xlink:href="#exclamation" />
     <use transform="translate(140 -100)" xlink:href="#hyphen" />
     <use transform="translate(188 -100)" xlink:href="#question" />
+  </g>
+  <line x1="56" y1="1287" x2="1128" y2="1287" stroke="#c4cfd0" stroke-width="1" />
+  <text x="56" y="1327" font-size="13" fill="#154c74" font-family="Segoe UI, Arial, sans-serif" font-weight="650" letter-spacing="1.5">TEXT DECORATION</text>
+  <text x="56" y="1367" font-size="16" fill="#496071" font-family="Segoe UI, Arial, sans-serif">Underline</text>
+  <g role="img" aria-label="Underline: Sailing by the pier">
+    <rect x="56" y="1426.1771428571428" width="404.26000000000005" height="2.6228571428571428" fill="#172f40" mask="url(#underline-gaps)" />
+    <g transform="translate(56 1422) scale(0.34)" fill="#172f40" fill-rule="evenodd" role="img" aria-label="Sailing by the pier" id="underlined-letters">
+      <title>Sailing by the pier</title>
+      <use transform="translate(0 -100)" xlink:href="#upper-S" />
+      <use transform="translate(85 -100)" xlink:href="#lower-a" />
+      <use transform="translate(165 -100)" xlink:href="#lower-i" />
+      <use transform="translate(196 -100)" xlink:href="#lower-l" />
+      <use transform="translate(237 -100)" xlink:href="#lower-i" />
+      <use transform="translate(268 -100)" xlink:href="#lower-n" />
+      <use transform="translate(352 -100)" xlink:href="#lower-g" />
+      <use transform="translate(475 -100)" xlink:href="#lower-b" />
+      <use transform="translate(560 -100)" xlink:href="#lower-y" />
+      <use transform="translate(676 -100)" xlink:href="#lower-t" />
+      <use transform="translate(731 -100)" xlink:href="#lower-h" />
+      <use transform="translate(815 -100)" xlink:href="#lower-e" />
+      <use transform="translate(936 -100)" xlink:href="#lower-p" />
+      <use transform="translate(1021 -100)" xlink:href="#lower-i" />
+      <use transform="translate(1052 -100)" xlink:href="#lower-e" />
+      <use transform="translate(1134 -100)" xlink:href="#lower-r" />
+    </g>
+  </g>
+  <text x="622" y="1367" font-size="16" fill="#496071" font-family="Segoe UI, Arial, sans-serif">Strikethrough</text>
+  <g role="img" aria-label="Strikethrough: Sailing by the pier">
+    <g transform="translate(622 1422) scale(0.34)" fill="#172f40" fill-rule="evenodd" role="img" aria-label="Sailing by the pier">
+      <title>Sailing by the pier</title>
+      <use transform="translate(0 -100)" xlink:href="#upper-S" />
+      <use transform="translate(85 -100)" xlink:href="#lower-a" />
+      <use transform="translate(165 -100)" xlink:href="#lower-i" />
+      <use transform="translate(196 -100)" xlink:href="#lower-l" />
+      <use transform="translate(237 -100)" xlink:href="#lower-i" />
+      <use transform="translate(268 -100)" xlink:href="#lower-n" />
+      <use transform="translate(352 -100)" xlink:href="#lower-g" />
+      <use transform="translate(475 -100)" xlink:href="#lower-b" />
+      <use transform="translate(560 -100)" xlink:href="#lower-y" />
+      <use transform="translate(676 -100)" xlink:href="#lower-t" />
+      <use transform="translate(731 -100)" xlink:href="#lower-h" />
+      <use transform="translate(815 -100)" xlink:href="#lower-e" />
+      <use transform="translate(936 -100)" xlink:href="#lower-p" />
+      <use transform="translate(1021 -100)" xlink:href="#lower-i" />
+      <use transform="translate(1052 -100)" xlink:href="#lower-e" />
+      <use transform="translate(1134 -100)" xlink:href="#lower-r" />
+    </g>
+    <rect x="622" y="1407.72" width="404.26000000000005" height="2.5742857142857143" fill="#172f40" />
   </g>
 </svg>

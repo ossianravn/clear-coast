@@ -1,5 +1,6 @@
 """Lay out the Clear Coast SVG proof. Requires only Python 3."""
 from pathlib import Path
+from struct import unpack_from
 import xml.etree.ElementTree as ET
 
 from fontbuild.spacing import KERN
@@ -72,20 +73,58 @@ def drawings(filename):
     return defs, glyphs
 
 
+def decoration_examples(page, defs, glyphs):
+    # This proof uses filled outlines, so SVG text-decoration cannot act on
+    # the letters. Read the suggested line positions from the released face.
+    font = (ROOT / "fonts" / "ClearCoast-Regular.ttf").read_bytes()
+    table_count = unpack_from(">H", font, 4)[0]
+    offsets = {}
+    for index in range(table_count):
+        tag, _, offset, _ = unpack_from(">4sIII", font, 12 + 16 * index)
+        offsets[tag] = offset
+    underline_y, underline_size = unpack_from(">hh", font, offsets[b"post"] + 8)
+    strike_size, strike_y = unpack_from(">hh", font, offsets[b"OS/2"] + 26)
+    cap_height = unpack_from(">h", font, offsets[b"OS/2"] + 88)[0]
+    scale, baseline = .34, 1422
+    font_unit = 100 * scale / cap_height
+
+    guide(page, 56, 1287, 1128, 1287)
+    label(page, 56, 1327, "TEXT DECORATION")
+    for x, title, position, thickness in [(56, "Underline", underline_y, underline_size),
+                                          (622, "Strikethrough", strike_y, strike_size)]:
+        caption(page, x, 1367, title)
+        sample = element(page, "g", role="img", aria_label=f"{title}: Sailing by the pier")
+        width = line(sample, glyphs, "Sailing by the pier", x, baseline, scale)
+        letters = sample[-1]
+        rule = element(sample, "rect", x=x, y=baseline-position*font_unit,
+                       width=width, height=thickness*font_unit, fill=INK)
+        if title == "Underline":
+            # Leave a little space around descenders where they meet the rule.
+            letters.set("id", "underlined-letters")
+            mask = element(defs, "mask", id="underline-gaps", maskUnits="userSpaceOnUse",
+                           x=x, y=baseline-55, width=width, height=85)
+            element(mask, "rect", x=x, y=baseline-55, width=width, height=85, fill="white")
+            halo = element(mask, "use", stroke="black", stroke_width=9, stroke_linejoin="round")
+            halo.set(f"{{{XLINK}}}href", "#underlined-letters")
+            rule.set("mask", "url(#underline-gaps)")
+            sample.remove(rule)
+            sample.insert(0, rule)
+
+
 def build():
     defs, glyphs = drawings("drawings.svg")
     first_defs, first_glyphs = drawings("first-proof-sample.svg")
     second_defs, second_glyphs = drawings("second-proof-sample.svg")
-    page = ET.Element(f"{{{SVG}}}svg", {"width": "1184", "height": "1296", "viewBox": "0 0 1184 1296",
+    page = ET.Element(f"{{{SVG}}}svg", {"width": "1184", "height": "1474", "viewBox": "0 0 1184 1474",
                           "role": "img", "aria-labelledby": "proof-title proof-desc", "lang": "en"})
     element(page, "title", id="proof-title").text = "Clear Coast. Regular, third drawing proof."
     element(page, "desc", id="proof-desc").text = (
         "Original letter drawings shown at display and reading sizes. Includes similar shapes, "
-        "a comparison of the three drawings, and the complete set of letters, figures and punctuation drawn so far.")
+        "a comparison of the three drawings, the character set, and examples of underline and strikethrough.")
     defs.extend(first_defs)
     defs.extend(second_defs)
     page.append(defs)
-    element(page, "rect", width=1184, height=1296, fill=PAPER)
+    element(page, "rect", width=1184, height=1474, fill=PAPER)
 
     # Header and title
     label(page, 56, 47, "LETTERFORM STUDY")
@@ -140,6 +179,8 @@ def build():
     line(page, glyphs, "0123456789", 54, 1244, .424)
     guide(page, 457, 1206, 457, 1247)
     line(page, glyphs, ".,:!-?", 489, 1244, .424)
+
+    decoration_examples(page, defs, glyphs)
 
     ET.indent(page, space="  ")
     xml = ET.tostring(page, encoding="unicode")
