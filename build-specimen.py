@@ -78,19 +78,21 @@ def drawings(filename):
 def build():
     defs, glyphs = drawings("drawings.svg")
     first_defs, first_glyphs = drawings("first-proof-sample.svg")
+    second_defs, second_glyphs = drawings("second-proof-sample.svg")
     page = ET.Element(f"{{{SVG}}}svg", {"width": "1184", "height": "1296", "viewBox": "0 0 1184 1296",
                           "role": "img", "aria-labelledby": "proof-title proof-desc", "lang": "en"})
-    element(page, "title", id="proof-title").text = "Clear Coast. Regular, second drawing proof."
+    element(page, "title", id="proof-title").text = "Clear Coast. Regular, third drawing proof."
     element(page, "desc", id="proof-desc").text = (
         "Original letter drawings shown at display and reading sizes. Includes similar shapes, "
-        "a comparison of the original and revised drawings, and the complete set of letters, figures and punctuation drawn so far.")
+        "a comparison of the three drawings, and the complete set of letters, figures and punctuation drawn so far.")
     defs.extend(first_defs)
+    defs.extend(second_defs)
     page.append(defs)
     element(page, "rect", width=1184, height=1296, fill=PAPER)
 
     # Header and title
     label(page, 56, 47, "LETTERFORM STUDY")
-    caption(page, 1128, 47, "Regular  /  Second proof", size=16, text_anchor="end")
+    caption(page, 1128, 47, "Regular  /  Third proof", size=16, text_anchor="end")
     guide(page, 56, 65, 1128, 65)
     _, title_width = settings("Clear Coast", glyphs)
     line(page, glyphs, "Clear Coast", 50, 253, 1074 / title_width)
@@ -117,19 +119,20 @@ def build():
     details = [(56, "Il1", "Capital I, lowercase l, one"),
                (341, "O0", "Capital O, dotted zero"),
                (583, "rn m", "Two letters, then one"),
-               (912, "ag", "Two-storey a, open-tail g")]
+               (912, "ag", "Two-storey a and g")]
     for x, sample, note in details:
         line(page, glyphs, sample, x - 2, 662, .64, "#ffffff")
         caption(page, x, 711, note, size=15, color="#f1f5f4")
 
-    # Align both proofs at the same drawing scale and baseline.
-    label(page, 56, 803, "WIDTH AND WEIGHT")
-    caption(page, 1128, 803, "Both drawings shown at the same size", size=16, text_anchor="end")
+    # Compare the outlines at a common scale, first at display size and then in text.
+    label(page, 56, 803, "DRAWING COMPARISON")
+    caption(page, 1128, 803, "Same size and baseline", size=16, text_anchor="end")
     for x, name, source in [(56, "First proof", first_glyphs),
-                            (622, "Revised", glyphs)]:
+                            (431, "Wider, fuller", second_glyphs),
+                            (806, "Current drawing", glyphs)]:
         caption(page, x, 847, name, size=16)
-        guide(page, x, 927, x + 488, 927)
-        line(page, source, "Coastline", x - 3, 927, .66)
+        guide(page, x, 925, x + 322, 925)
+        line(page, source, "Coasting", x - 2, 925, .514)
         line(page, source, "Along the coast.", x - 1, 968, .14)
     guide(page, 56, 996, 1128, 996)
 
