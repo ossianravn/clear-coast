@@ -2,6 +2,8 @@
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+from fontbuild.spacing import KERN
+
 ROOT = Path(__file__).resolve().parent
 SVG = "http://www.w3.org/2000/svg"
 XLINK = "http://www.w3.org/1999/xlink"
@@ -13,12 +15,7 @@ INK = "#172f40"
 BLUE = "#154c74"
 MUTED = "#496071"
 RULE = "#c4cfd0"
-# Optical spacing adjustments, in drawing units. Ordinary text uses the side
-# spaces in drawings.svg. Resolve diagonals and overhangs pair by pair.
-KERN = {"Av": -5, "Aw": -4, "Ay": -5, "Ta": -6, "Te": -6, "Th": -1,
-        "Ti": -2, "To": -6, "Tr": -4, "Tu": -4, "Va": -5, "Wa": -4,
-        "Yo": -6, "at": -1, "fe": -1, "fo": -1, "rt": -1, "st": -1,
-        "ve": -2, "vo": -2, "we": -1, "yo": -2}
+
 
 
 def element(parent, tag, **attrs):
