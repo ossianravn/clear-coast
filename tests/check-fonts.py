@@ -15,7 +15,9 @@ from zipfile import ZipFile
 import uharfbuzz as hb
 from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.pointInsidePen import PointInsidePen
 from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -46,6 +48,22 @@ def shape(font, text, features=None):
         (i.codepoint, p.x_advance, p.y_advance, p.x_offset, p.y_offset)
         for i, p in zip(buf.glyph_infos, buf.glyph_positions)
     ]
+
+
+def verify_light_v(glyphset, name, italic, filename):
+    letter = glyphset[name]
+    slant = tan(radians(10)) if italic else 0
+    upright = (1, 0, -slant, 1, 0, 0)
+    bounds = BoundsPen(glyphset)
+    letter.draw(TransformPen(bounds, upright))
+    left, bottom, right, top = bounds.bounds
+    center = (left + right) / 2
+    # Leave ink at the tip, with an open gap between the diagonals just above it.
+    for fraction, filled in ((0.05, True), (0.16, False)):
+        point = (center, bottom + (top - bottom) * fraction)
+        pen = PointInsidePen(glyphset, point)
+        letter.draw(TransformPen(pen, upright))
+        assert pen.getResult() == filled, f"{filename.name}: wrong ink at {fraction:.0%} of v height"
 
 
 def verify(filename, masters, style, weight, italic):
@@ -96,6 +114,9 @@ def verify(filename, masters, style, weight, italic):
             "ð": 2, "Ĳ": 2, "g": 3, "0": 3, "e": 2, "8": 3, "“": 2, "″": 2,
             "⁄": 1, "%": 5, "ą": 2, "į": 2, "Ų": 1, "ţ": 1, "đ": 2,
         }
+        if weight <= 200:
+            verify_light_v(glyphset, cmap[ord("v")], italic, filename)
+            contours_by_char.update({"r": 1, "v": 1, "w": 1, "ℓ": 2})
         for ch, contours in contours_by_char.items():
             recording = RecordingPen()
             glyphset[cmap[ord(ch)]].draw(recording)

@@ -209,7 +209,7 @@ def build_style(style, staging):
     if style.angle:
         italic_masters(glyphs)
     add_characters(glyphs, florin_stem, max(0, style.factor - 1))
-    apply_weight(glyphs, style.factor)
+    apply_weight(glyphs, style)
     add_accents(glyphs, style.factor)
     features = layout(glyphs, style)
     build_font(glyphs, features, staging / (style.psname + ".otf"), False, style)

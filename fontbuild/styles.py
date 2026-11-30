@@ -76,17 +76,28 @@ def italic_masters(glyphs):
         glyphs[char] = Glyph(glyphs[char].advance, path(drawing))
 
 
-def add_weight(ink, growth, keep_height):
+def offset_outline(ink, growth, join, miter_limit=2):
+    edge = pathops.Path(ink)
+    edge.stroke(abs(growth), pathops.LineCap.BUTT_CAP, join, miter_limit)
+    edge.convertConicsToQuads(0.04)
+    return union(ink, edge) if growth > 0 else cut(ink, edge)
+
+
+def add_weight(ink, growth, keep_height, corner_fraction=0):
     """Offset both edges of each stroke. Horizontal strokes change more gradually."""
     if not growth or not len(ink):
         return ink
     # The temporary stretch gives the offset an elliptical pen. Cutting the
     # edge away thins a stroke. Adding it thickens the stroke.
     stretched = place(ink, sy=1.22)
-    edge = pathops.Path(stretched)
-    edge.stroke(abs(growth), pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 2)
-    edge.convertConicsToQuads(0.04)
-    offset = union(stretched, edge) if growth > 0 else cut(stretched, edge)
+    if corner_fraction:
+        # Reach farther into sharp corners on the first inset. Round the rest
+        # of the cut to leave enough ink to connect the diagonals of v and w.
+        corner_growth = growth * corner_fraction
+        stretched = offset_outline(stretched, corner_growth, pathops.LineJoin.MITER_JOIN, 4.5)
+        offset = offset_outline(stretched, growth - corner_growth, pathops.LineJoin.ROUND_JOIN)
+    else:
+        offset = offset_outline(stretched, growth, pathops.LineJoin.MITER_JOIN)
     result = place(offset, sy=1 / 1.22)
     _, top, _, bottom = ink.bounds
     if keep_height and bottom - top >= 40:
@@ -101,7 +112,8 @@ SMALL_FORMS = "ªº¹²³⁰⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉¼½
 DENSE_FORMS = "@%&æœÆŒßẞ§₩₹"
 
 
-def apply_weight(glyphs, factor):
+def apply_weight(glyphs, style):
+    factor = style.factor
     if not factor:
         return
     # Leave a notch between the crossbar and the bowl of eth at the heavier weight.
@@ -143,7 +155,12 @@ def apply_weight(glyphs, factor):
             growth *= 1 + (factor - 1) * 0.18
         else:
             growth *= factor
-        expanded = add_weight(glyph.ink, growth, keep_height=True)
+        # The loop in script l and the small glyphs need the original corner cut.
+        corner_fraction = 0
+        if style.weight <= 200 and char not in SMALL_FORMS and char != "ℓ":
+            # Use a shallower cut where the shoulder of r meets the stem.
+            corner_fraction = 0.25 if char == "r" else 0.6
+        expanded = add_weight(glyph.ink, growth, keep_height=True, corner_fraction=corner_fraction)
         glyphs[char] = Glyph(glyph.advance + growth, place(expanded, x=growth / 2))
     # The regular IJ is tightly fitted. Space its heavier letters individually
     # to keep the lower bar of the I clear of the hook on J.
