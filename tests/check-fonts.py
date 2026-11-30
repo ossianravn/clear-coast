@@ -15,17 +15,18 @@ from zipfile import ZipFile
 import uharfbuzz as hb
 from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.boundsPen import BoundsPen
-from fontTools.pens.pointInsidePen import PointInsidePen
 from fontTools.pens.recordingPen import RecordingPen
-from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT_DIR = ROOT / "fonts"
-WEIGHTS = ["Thin", "Extra Light", "Light", "Regular", "Medium", "Semi Bold", "Bold", "Extra Bold", "Black"]
+WEIGHTS = {
+    300: "Light", 400: "Regular", 500: "Medium", 600: "Semi Bold",
+    700: "Bold", 800: "Extra Bold", 900: "Black",
+}
 STYLES = [
     (("Italic" if weight == 400 else name + " Italic") if italic else name, weight, italic)
-    for weight, name in zip(range(100, 1000, 100), WEIGHTS)
+    for weight, name in WEIGHTS.items()
     for italic in (False, True)
 ]
 REQUIRED = {*range(0x20, 0x7F), *range(0xA0, 0x180)}
@@ -50,47 +51,11 @@ def shape(font, text, features=None):
     ]
 
 
-def upright_outline(glyphset, name, italic):
-    outline = RecordingPen()
-    slant = tan(radians(10)) if italic else 0
-    glyphset[name].draw(TransformPen(outline, (1, 0, -slant, 1, 0, 0)))
-    bounds = BoundsPen(None)
-    outline.replay(bounds)
-    return outline, bounds.bounds
-
-
-def ink_at(outline, point):
-    pen = PointInsidePen(None, point)
-    outline.replay(pen)
-    return pen.getResult()
-
-
-def verify_light_joins(glyphset, cmap, italic, filename):
-    outline, (left, bottom, right, top) = upright_outline(glyphset, cmap[ord("v")], italic)
-    center = (left + right) / 2
-    # Leave ink at the tip, with an open gap between the diagonals just above it.
-    for fraction, filled in ((0.05, True), (0.16, False)):
-        point = (center, bottom + (top - bottom) * fraction)
-        assert ink_at(outline, point) == filled, f"{filename.name}: wrong ink at {fraction:.0%} of v height"
-
-    for char in "hmnr":
-        outline, (left, bottom, right, top) = upright_outline(glyphset, cmap[ord(char)], italic)
-        foot = bottom + (top - bottom) * 0.08
-        first_probe = int(left) + 2
-        assert ink_at(outline, (first_probe, foot)), (filename.name, char)
-        stem = next(x - left for x in range(first_probe, int(right)) if not ink_at(outline, (x, foot)))
-        # The shoulder should carry a full stroke as it leaves the stem.
-        for distance in (1.8, 2.4):
-            x = left + distance * stem
-            thickness = 4 * sum(ink_at(outline, (x, y)) for y in range(int(bottom), int(top), 4))
-            assert 0.9 * stem <= thickness <= 1.65 * stem, f"{filename.name}: uneven shoulder in {char}"
-
-
 def verify(filename, masters, style, weight, italic):
     with TTFont(filename, checkChecksums=2, recalcTimestamp=False) as tt:
         cmap = tt.getBestCmap()
         assert REQUIRED.union(map(ord, EXTRA)) <= cmap.keys()
-        weight_name = WEIGHTS[weight // 100 - 1]
+        weight_name = WEIGHTS[weight]
         standard = weight in (400, 700)
         legacy_style = style if standard else ("Italic" if italic else "Regular")
         assert tt["name"].getDebugName(1) == ("Clear Coast" if standard else "Clear Coast " + weight_name)
@@ -134,12 +99,6 @@ def verify(filename, masters, style, weight, italic):
             "ð": 2, "Ĳ": 2, "g": 3, "0": 3, "e": 2, "8": 3, "“": 2, "″": 2,
             "⁄": 1, "%": 5, "ą": 2, "į": 2, "Ų": 1, "ţ": 1, "đ": 2,
         }
-        if weight <= 200:
-            verify_light_joins(glyphset, cmap, italic, filename)
-            contours_by_char.update({
-                "6": 2, "9": 2, "@": 2, "G": 1, "§": 2, "a": 2, "b": 2, "d": 2,
-                "p": 2, "q": 2, "r": 1, "v": 1, "w": 1, "ℓ": 2,
-            })
         for ch, contours in contours_by_char.items():
             recording = RecordingPen()
             glyphset[cmap[ord(ch)]].draw(recording)
@@ -179,6 +138,9 @@ if __name__ == "__main__":
     defs = ET.parse(ROOT / "drawings.svg").getroot().find("{*}defs")
     masters = {g.attrib["data-char"]: float(g.attrib["data-advance"]) for g in defs}
     faces = {}
+    expected_stems = {"ClearCoast-" + label.replace(" ", "") for label, _, _ in STYLES}
+    for extension in (".ttf", ".otf", ".woff2"):
+        assert {file.stem for file in FONT_DIR.glob(f"*{extension}")} == expected_stems, extension
     with ZipFile(FONT_DIR / "ClearCoast-Desktop.zip") as archive:
         assert len(archive.namelist()) == len(STYLES)
         for label, weight, italic in STYLES:
@@ -196,7 +158,7 @@ if __name__ == "__main__":
     regular_map = faces["Regular"][0]
     assert len(regular_map) == 474
     assert all(face[0] == regular_map for face in faces.values())
-    for name in WEIGHTS:
+    for name in WEIGHTS.values():
         _, flat_ink, flat_marks = faces[name]
         _, slanted_ink, slanted_marks = faces["Italic" if name == "Regular" else name + " Italic"]
         # Grid rounding can shift either stem of n by one font unit across its x-height.
@@ -207,7 +169,9 @@ if __name__ == "__main__":
     for italic in (False, True):
         areas = [faces[label][1] for label, _, lean in STYLES if italic == lean]
         assert all(b > a * 1.04 for a, b in zip(areas, areas[1:])), areas
-        assert areas[6] > areas[3] * 1.25
+        bold_ink = faces["Bold Italic" if italic else "Bold"][1]
+        regular_ink = faces["Italic" if italic else "Regular"][1]
+        assert bold_ink > regular_ink * 1.25
 
     css = (FONT_DIR / "clear-coast.css").read_text(encoding="utf-8")
     rules = re.findall(r"@font-face\s*\{([^}]+)\}", css)
@@ -218,4 +182,4 @@ if __name__ == "__main__":
         assert f"font-weight: {weight};" in rule
         assert f"font-style: {'italic' if italic else 'normal'};" in rule
     print(f"All {len(STYLES) * 3} fonts passed. Each has 474 characters. "
-          "All nine weights increase in ink, and the web styles and desktop archive match.")
+          "All seven weights increase in ink, and the web styles and desktop archive match.")

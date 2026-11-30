@@ -18,8 +18,8 @@ def build():
 
     css, count = re.subn(r'url\("\./(ClearCoast-[A-Za-z]+\.woff2)"\)', embed, css)
     link = '<link rel="stylesheet" href="fonts/clear-coast.css">'
-    if count != 18 or html.count(link) != 1:
-        raise ValueError("Expected one family stylesheet with 18 local webfonts")
+    if count != 14 or html.count(link) != 1:
+        raise ValueError("Expected one family stylesheet with 14 local webfonts")
     standalone = html.replace(link, f"<style>\n{css}</style>")
     style_link = '<link rel="stylesheet" href="specimen.css">'
     script_tag = '<script defer src="specimen.js"></script>'

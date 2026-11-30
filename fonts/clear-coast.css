@@ -1,37 +1,5 @@
 @font-face {
   font-family: "Clear Coast";
-  src: url("./ClearCoast-Thin.woff2") format("woff2");
-  font-weight: 100;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Clear Coast";
-  src: url("./ClearCoast-ThinItalic.woff2") format("woff2");
-  font-weight: 100;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Clear Coast";
-  src: url("./ClearCoast-ExtraLight.woff2") format("woff2");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Clear Coast";
-  src: url("./ClearCoast-ExtraLightItalic.woff2") format("woff2");
-  font-weight: 200;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Clear Coast";
   src: url("./ClearCoast-Light.woff2") format("woff2");
   font-weight: 300;
   font-style: normal;

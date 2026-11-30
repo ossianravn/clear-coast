@@ -13,9 +13,8 @@ const scaleFace = byId("scale-face");
 
 const blockWeight = byId("block-weight");
 const weights = [
-  [100, "Thin"], [200, "Extra Light"], [300, "Light"],
-  [400, "Regular"], [500, "Medium"], [600, "Semi Bold"],
-  [700, "Bold"], [800, "Extra Bold"], [900, "Black"]
+  [300, "Light"], [400, "Regular"], [500, "Medium"],
+  [600, "Semi Bold"], [700, "Bold"], [800, "Extra Bold"], [900, "Black"]
 ];
 const family = [];
 for (const [weight, name] of weights) {

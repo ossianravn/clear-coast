@@ -6,7 +6,6 @@ from math import radians, tan
 import pathops
 
 from .geometry import Glyph, cut, path, place, union
-from .light_drawings import light_outlines
 
 
 @dataclass(frozen=True)
@@ -40,8 +39,6 @@ class Style:
 
 
 WEIGHTS = (
-    ("Thin", 100, -1.45),
-    ("Extra Light", 200, -0.95),
     ("Light", 300, -0.48),
     ("Regular", 400, 0),
     ("Medium", 500, 1 / 3),
@@ -77,28 +74,17 @@ def italic_masters(glyphs):
         glyphs[char] = Glyph(glyphs[char].advance, path(drawing))
 
 
-def offset_outline(ink, growth, join, miter_limit=2):
-    edge = pathops.Path(ink)
-    edge.stroke(abs(growth), pathops.LineCap.BUTT_CAP, join, miter_limit)
-    edge.convertConicsToQuads(0.04)
-    return union(ink, edge) if growth > 0 else cut(ink, edge)
-
-
-def add_weight(ink, growth, keep_height, corner_fraction=0):
+def add_weight(ink, growth, keep_height):
     """Offset both edges of each stroke. Horizontal strokes change more gradually."""
     if not growth or not len(ink):
         return ink
     # The temporary stretch gives the offset an elliptical pen. Cutting the
     # edge away thins a stroke. Adding it thickens the stroke.
     stretched = place(ink, sy=1.22)
-    if corner_fraction:
-        # Reach farther into sharp corners on the first inset. Round the rest
-        # of the cut to leave enough ink to connect the diagonals of v and w.
-        corner_growth = growth * corner_fraction
-        stretched = offset_outline(stretched, corner_growth, pathops.LineJoin.MITER_JOIN, 4.5)
-        offset = offset_outline(stretched, growth - corner_growth, pathops.LineJoin.ROUND_JOIN)
-    else:
-        offset = offset_outline(stretched, growth, pathops.LineJoin.MITER_JOIN)
+    edge = pathops.Path(stretched)
+    edge.stroke(abs(growth), pathops.LineCap.BUTT_CAP, pathops.LineJoin.MITER_JOIN, 2)
+    edge.convertConicsToQuads(0.04)
+    offset = union(stretched, edge) if growth > 0 else cut(stretched, edge)
     result = place(offset, sy=1 / 1.22)
     _, top, _, bottom = ink.bounds
     if keep_height and bottom - top >= 40:
@@ -113,14 +99,9 @@ SMALL_FORMS = "ªº¹²³⁰⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉¼½
 DENSE_FORMS = "@%&æœÆŒßẞ§₩₹"
 
 
-def apply_weight(glyphs, style):
-    factor = style.factor
+def apply_weight(glyphs, factor):
     if not factor:
         return
-    light_style = style.weight <= 200
-    normal_growth = 6.2
-    dense_growth = 4.8
-    light_letters = light_outlines(normal_growth * factor, dense_growth * factor, bool(style.angle)) if light_style else {}
     # Leave a notch between the crossbar and the bowl of eth at the heavier weight.
     if factor > 0:
         glyphs["ð"] = Glyph(
@@ -143,11 +124,11 @@ def apply_weight(glyphs, style):
     for char, glyph in list(glyphs.items()):
         if not len(glyph.ink):
             continue
-        growth = normal_growth
+        growth = 6.2
         if char in SMALL_FORMS:
             growth = 3.25
         elif char in DENSE_FORMS:
-            growth = dense_growth
+            growth = 4.8
         # Keep the dot in zero and the tabular advances consistent across digits.
         if factor < 0 and char in "øØ":
             growth = 4.8
@@ -160,18 +141,8 @@ def apply_weight(glyphs, style):
             growth *= 1 + (factor - 1) * 0.18
         else:
             growth *= factor
-        if char in light_letters:
-            glyphs[char] = Glyph(glyph.advance + growth, light_letters[char])
-            continue
-        # The loop in script l and the small glyphs need the original corner cut.
-        corner_fraction = 0
-        if light_style and char not in SMALL_FORMS and char != "ℓ":
-            corner_fraction = 0.6
-        expanded = add_weight(glyph.ink, growth, keep_height=True, corner_fraction=corner_fraction)
+        expanded = add_weight(glyph.ink, growth, keep_height=True)
         glyphs[char] = Glyph(glyph.advance + growth, place(expanded, x=growth / 2))
-    if light_style:
-        apostrophe_n = glyphs["ŉ"]
-        glyphs["ŉ"] = Glyph(apostrophe_n.advance, union(glyphs["’"].ink, place(glyphs["n"].ink, x=26)))
     # The regular IJ is tightly fitted. Space its heavier letters individually
     # to keep the lower bar of the I clear of the hook on J.
     if factor > 0:

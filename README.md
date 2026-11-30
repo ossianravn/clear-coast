@@ -1,17 +1,15 @@
 # Clear Coast
 
-Clear Coast is a sans serif for everyday reading, with nine weights from Thin (100) to Black (900). Each has a matching italic. It has tall lowercase letters, a two-loop **g**, a curved foot on **l**, and a dotted zero.
+Clear Coast is a sans serif for everyday reading, with seven weights from Light (300) to Black (900). Each has a matching italic. It has tall lowercase letters, a two-loop **g**, a curved foot on **l**, and a dotted zero.
 
 ## Get the family
 
-[Download all 18 desktop styles (ZIP)](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Desktop.zip)
+[Download all 14 desktop styles (ZIP)](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Desktop.zip)
 
 Extract the ZIP, install the TTF files, and select **Clear Coast** in your app. Choose a weight in the font menu. In apps with a four-style font menu, the additional weights appear under names such as **Clear Coast Medium**.
 
 | Weight | Style | Upright | Italic |
 | --- | --- | --- | --- |
-| 100 | Thin (Hairline) | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Thin.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Thin.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Thin.woff2) | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ThinItalic.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ThinItalic.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ThinItalic.woff2) |
-| 200 | Extra Light (Ultra Light) | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ExtraLight.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ExtraLight.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ExtraLight.woff2) | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ExtraLightItalic.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ExtraLightItalic.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-ExtraLightItalic.woff2) |
 | 300 | Light | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Light.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Light.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Light.woff2) | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-LightItalic.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-LightItalic.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-LightItalic.woff2) |
 | 400 | Regular (Normal) | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Regular.woff2) | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Italic.woff2) |
 | 500 | Medium | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Medium.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Medium.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-Medium.woff2) | [TTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-MediumItalic.ttf) · [OTF](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-MediumItalic.otf) · [WOFF2](https://raw.githubusercontent.com/ossianravn/clear-coast/main/fonts/ClearCoast-MediumItalic.woff2) |
@@ -24,9 +22,9 @@ Extract the ZIP, install the TTF files, and select **Clear Coast** in your app. 
 
 [Try Clear Coast in your browser](https://ossianravn.github.io/clear-coast/). The specimen saves your preview text, typesetter blocks, and formatting in this browser as you edit. Reopen the same page to continue. The online tester and an extracted offline copy each keep their own draft.
 
-[Download the editable type tester](https://raw.githubusercontent.com/ossianravn/clear-coast/main/ClearCoast-Specimen.zip). Unzip it and open the HTML file in your browser. The file includes all 18 webfonts.
+[Download the editable type tester](https://raw.githubusercontent.com/ossianravn/clear-coast/main/ClearCoast-Specimen.zip). Unzip it and open the HTML file in your browser. The file includes all 14 webfonts.
 
-Edit the large display sample or type in **Styles** to see your words in all nine weights, upright and italic. Adjust the preview size, turn on underline and strikethrough, or choose **Compare decorations** to see each treatment side by side.
+Edit the large display sample or type in **Styles** to see your words in all seven weights, upright and italic. Adjust the preview size, turn on underline and strikethrough, or choose **Compare decorations** to see each treatment side by side.
 
 In **Typesetter**, click a heading, paragraph, or caption and type directly on the page. The controls change the weight, italic, decorations, size, line height, alignment, and color of that block. **Type scale** shows the selected face at four reading sizes.
 
@@ -36,13 +34,13 @@ The italics lean 10 degrees. The **f** descends below the line, the two-storey *
 
 ## Characters
 
-All 18 styles cover the same 474 Unicode characters. The family includes all printable ASCII, the printable Latin-1 Supplement, the full Latin Extended-A block, and additional letters such as **Șș Țț ẞ**. Danish **ÆØÅ æøå**, Icelandic **Ðð Þþ**, German **ß**, French **Œœ**, and Polish **Łł** have their own drawings. Accents work with both precomposed letters and separately typed combining marks.
+All 14 styles cover the same 474 Unicode characters. The family includes all printable ASCII, the printable Latin-1 Supplement, the full Latin Extended-A block, and additional letters such as **Șș Țț ẞ**. Danish **ÆØÅ æøå**, Icelandic **Ðð Þþ**, German **ß**, French **Œœ**, and Polish **Łł** have their own drawings. Accents work with both precomposed letters and separately typed combining marks.
 
 The font includes curly quotes, guillemets, apostrophes, dashes, ellipses, bullets, tabular digits, common fractions, arrows, and currency signs such as **€ £ ¥ ₹ ₩ ₺ ₽**. Its alphabet is Latin.
 
 ## Use on a website
 
-Copy the 18 WOFF2 files and [clear-coast.css](fonts/clear-coast.css) into the same `fonts/` folder on your site. Load the stylesheet and use the family name in your CSS.
+Copy the 14 WOFF2 files and [clear-coast.css](fonts/clear-coast.css) into the same `fonts/` folder on your site. Load the stylesheet and use the family name in your CSS.
 
 ```html
 <link rel="stylesheet" href="./fonts/clear-coast.css">
@@ -54,7 +52,7 @@ body {
 }
 ```
 
-Set `font-weight` to any multiple of 100 from 100 to 900. Use `font-style: italic` for the matching italic.
+Set `font-weight` to any multiple of 100 from 300 to 900. Use `font-style: italic` for the matching italic.
 
 ## Approved SVG design
 
@@ -68,13 +66,13 @@ The last row shows underline and strikethrough in Regular. The SVG review sheet 
 
 ## Build and check the font
 
-Run `uv run build-font.py` to regenerate all 54 font files, the web stylesheet, and the desktop ZIP in `fonts/`. The script declares its dependencies. Run `uv run tests/check-fonts.py` to check character coverage, style linking, drawing widths, accent positioning, kerning, and the contents of the ZIP.
+Run `uv run build-font.py` to regenerate all 42 font files, the web stylesheet, and the desktop ZIP in `fonts/`. The script declares its dependencies. Run `uv run tests/check-fonts.py` to check character coverage, style linking, drawing widths, accent positioning, kerning, and the contents of the ZIP.
 
 ## Drawings
 
 Each character in [drawings.svg](drawings.svg) has an outline and an advance, the distance to the next character. The capital line is at 0, the top of a flat lowercase letter is at 21, and the baseline is at 100. Rounded letters extend slightly past those lines to look the same height as their flat neighbors.
 
-Open the [editable specimen](family-specimen.html) directly in a browser. It loads `specimen.css`, `specimen.js`, and the 18 local webfonts. Run `python package-specimen.py` to rebuild the single-file offline download after changing the tester or fonts. The README preview shows the default specimen at 1280 pixels wide.
+Open the [editable specimen](family-specimen.html) directly in a browser. It loads `specimen.css`, `specimen.js`, and the 14 local webfonts. Run `python package-specimen.py` to rebuild the single-file offline download after changing the tester or fonts. The README preview shows the default specimen at 1280 pixels wide.
 
 After editing a drawing, run `python build-specimen.py` to rebuild the standalone SVG. The script uses Python's standard library. The comparison uses saved letters from the [first proof](first-proof-sample.svg) and [second proof](second-proof-sample.svg). To refresh the README image with ImageMagick, run `magick -background none RSVG:clear-coast.svg -strip clear-coast-preview.png`.
 
