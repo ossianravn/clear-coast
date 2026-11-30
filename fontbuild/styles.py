@@ -6,6 +6,7 @@ from math import radians, tan
 import pathops
 
 from .geometry import Glyph, cut, path, place, union
+from .light_drawings import light_outlines
 
 
 @dataclass(frozen=True)
@@ -116,6 +117,10 @@ def apply_weight(glyphs, style):
     factor = style.factor
     if not factor:
         return
+    light_style = style.weight <= 200
+    normal_growth = 6.2
+    dense_growth = 4.8
+    light_letters = light_outlines(normal_growth * factor, dense_growth * factor, bool(style.angle)) if light_style else {}
     # Leave a notch between the crossbar and the bowl of eth at the heavier weight.
     if factor > 0:
         glyphs["ð"] = Glyph(
@@ -138,11 +143,11 @@ def apply_weight(glyphs, style):
     for char, glyph in list(glyphs.items()):
         if not len(glyph.ink):
             continue
-        growth = 6.2
+        growth = normal_growth
         if char in SMALL_FORMS:
             growth = 3.25
         elif char in DENSE_FORMS:
-            growth = 4.8
+            growth = dense_growth
         # Keep the dot in zero and the tabular advances consistent across digits.
         if factor < 0 and char in "øØ":
             growth = 4.8
@@ -155,13 +160,18 @@ def apply_weight(glyphs, style):
             growth *= 1 + (factor - 1) * 0.18
         else:
             growth *= factor
+        if char in light_letters:
+            glyphs[char] = Glyph(glyph.advance + growth, light_letters[char])
+            continue
         # The loop in script l and the small glyphs need the original corner cut.
         corner_fraction = 0
-        if style.weight <= 200 and char not in SMALL_FORMS and char != "ℓ":
-            # Use a shallower cut where the shoulder of r meets the stem.
-            corner_fraction = 0.25 if char == "r" else 0.6
+        if light_style and char not in SMALL_FORMS and char != "ℓ":
+            corner_fraction = 0.6
         expanded = add_weight(glyph.ink, growth, keep_height=True, corner_fraction=corner_fraction)
         glyphs[char] = Glyph(glyph.advance + growth, place(expanded, x=growth / 2))
+    if light_style:
+        apostrophe_n = glyphs["ŉ"]
+        glyphs["ŉ"] = Glyph(apostrophe_n.advance, union(glyphs["’"].ink, place(glyphs["n"].ink, x=26)))
     # The regular IJ is tightly fitted. Space its heavier letters individually
     # to keep the lower bar of the I clear of the hook on J.
     if factor > 0:

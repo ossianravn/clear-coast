@@ -50,20 +50,40 @@ def shape(font, text, features=None):
     ]
 
 
-def verify_light_v(glyphset, name, italic, filename):
-    letter = glyphset[name]
+def upright_outline(glyphset, name, italic):
+    outline = RecordingPen()
     slant = tan(radians(10)) if italic else 0
-    upright = (1, 0, -slant, 1, 0, 0)
-    bounds = BoundsPen(glyphset)
-    letter.draw(TransformPen(bounds, upright))
-    left, bottom, right, top = bounds.bounds
+    glyphset[name].draw(TransformPen(outline, (1, 0, -slant, 1, 0, 0)))
+    bounds = BoundsPen(None)
+    outline.replay(bounds)
+    return outline, bounds.bounds
+
+
+def ink_at(outline, point):
+    pen = PointInsidePen(None, point)
+    outline.replay(pen)
+    return pen.getResult()
+
+
+def verify_light_joins(glyphset, cmap, italic, filename):
+    outline, (left, bottom, right, top) = upright_outline(glyphset, cmap[ord("v")], italic)
     center = (left + right) / 2
     # Leave ink at the tip, with an open gap between the diagonals just above it.
     for fraction, filled in ((0.05, True), (0.16, False)):
         point = (center, bottom + (top - bottom) * fraction)
-        pen = PointInsidePen(glyphset, point)
-        letter.draw(TransformPen(pen, upright))
-        assert pen.getResult() == filled, f"{filename.name}: wrong ink at {fraction:.0%} of v height"
+        assert ink_at(outline, point) == filled, f"{filename.name}: wrong ink at {fraction:.0%} of v height"
+
+    for char in "hmnr":
+        outline, (left, bottom, right, top) = upright_outline(glyphset, cmap[ord(char)], italic)
+        foot = bottom + (top - bottom) * 0.08
+        first_probe = int(left) + 2
+        assert ink_at(outline, (first_probe, foot)), (filename.name, char)
+        stem = next(x - left for x in range(first_probe, int(right)) if not ink_at(outline, (x, foot)))
+        # The shoulder should carry a full stroke as it leaves the stem.
+        for distance in (1.8, 2.4):
+            x = left + distance * stem
+            thickness = 4 * sum(ink_at(outline, (x, y)) for y in range(int(bottom), int(top), 4))
+            assert 0.9 * stem <= thickness <= 1.65 * stem, f"{filename.name}: uneven shoulder in {char}"
 
 
 def verify(filename, masters, style, weight, italic):
@@ -115,8 +135,11 @@ def verify(filename, masters, style, weight, italic):
             "⁄": 1, "%": 5, "ą": 2, "į": 2, "Ų": 1, "ţ": 1, "đ": 2,
         }
         if weight <= 200:
-            verify_light_v(glyphset, cmap[ord("v")], italic, filename)
-            contours_by_char.update({"r": 1, "v": 1, "w": 1, "ℓ": 2})
+            verify_light_joins(glyphset, cmap, italic, filename)
+            contours_by_char.update({
+                "6": 2, "9": 2, "@": 2, "G": 1, "§": 2, "a": 2, "b": 2, "d": 2,
+                "p": 2, "q": 2, "r": 1, "v": 1, "w": 1, "ℓ": 2,
+            })
         for ch, contours in contours_by_char.items():
             recording = RecordingPen()
             glyphset[cmap[ord(ch)]].draw(recording)
